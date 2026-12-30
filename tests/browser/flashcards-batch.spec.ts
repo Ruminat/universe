@@ -40,8 +40,13 @@ test('Fast answers behind an in-flight save sync together without a counter', as
     })
   })
   await start(page)
+  await expect(page.getByRole('heading', { name: first.front })).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Показать ответ' })
+  ).toBeFocused()
   await page.keyboard.press('ArrowRight')
   await expect.poll(() => single).toBe(1)
+  await expect(page.getByRole('heading', { name: second.front })).toBeVisible()
   await page.keyboard.press('ArrowLeft')
   await expect(page.getByRole('heading', { name: third.front })).toBeVisible()
   await expect(page.locator('.study-sync')).toHaveCount(0)

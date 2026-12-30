@@ -29,6 +29,7 @@ gh api repos/Ruminat/my-universe/actions/jobs/<job-id>/logs
 
 ## Записи
 
+- [2026-12-30, пакетная отправка оценок в первом публичном Codecheck](2026-12-30-public-first-codecheck.md)
 - [2026-12-30, pre-push упал на TestMCPReadWriteReplayAndRevocation и TestHeaderIndexFollowsRecordsAndIsolatesAccounts](2026-12-30-pre-push-mcp-tools-count-and-trip-header.md)
 - [2026-12-29, pre-push упал на TestConcurrentMigrate с SQLITE_BUSY](2026-12-29-pre-push-concurrent-migrate-busy.md)
 - [2026-12-29, pre-push упал на браузерных тестах Vault и массового отзыва MCP](2026-12-29-pre-push-vault-reset-and-mcp-revoke.md)
