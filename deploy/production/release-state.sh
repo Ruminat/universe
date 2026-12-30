@@ -1,5 +1,21 @@
 #!/usr/bin/env bash
 
+release_follows_live() {
+  local state=$1 live=$2 candidate=$3
+  [[ "$live" =~ ^[a-f0-9]{40}$ && "$candidate" =~ ^[a-f0-9]{40}$ ]] || return 1
+  if git --git-dir="$state/repository.git" merge-base --is-ancestor "$live" "$candidate"; then
+    return 0
+  else
+    [[ $? == 1 ]] || return 1
+  fi
+  # An operator can authorize the exact pair for the first public release.
+  if [[ -f "$state/history-cutover" && $(cat "$state/history-cutover") == "$live $candidate" ]]; then
+    return 0
+  fi
+  echo "Candidate does not descend from the live backend" >&2
+  return 1
+}
+
 stop_release_services() {
   local live_headers=$1 mcp=$2 api=$3
   if ! grep -Eiq '^x-universe-api-shutdown: graceful[[:space:]]*$' <<< "$live_headers"; then

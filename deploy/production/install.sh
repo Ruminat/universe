@@ -5,7 +5,7 @@ set -euo pipefail
 here=$(cd -- "$(dirname -- "$0")" && pwd)
 state=/var/lib/universe-production
 target=/usr/local/libexec/universe-production
-[[ -s "$state/repository-key" && -s "$state/known_hosts" && -x /opt/universe-go-1.27.2/bin/go ]]
+[[ -s "$state/public-repository-key" && -s "$state/known_hosts" && -x /opt/universe-go-1.27.2/bin/go ]]
 exec 9>/run/lock/universe-production-release
 flock -x 9
 if ! id universe-build >/dev/null 2>&1; then

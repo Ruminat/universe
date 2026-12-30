@@ -82,7 +82,10 @@ test('Swipes continue from the hand, clicks and keys work during the fade', asyn
     const animate = Element.prototype.animate
     Element.prototype.animate = function (...args) {
       const animation = animate.apply(this, args)
-      if (this.closest('.study-flight')) animation.pause()
+      if (this.closest('.study-flight')) {
+        animation.pause()
+        animation.currentTime = 0
+      }
       return animation
     }
   })
@@ -109,7 +112,11 @@ test('Swipes continue from the hand, clicks and keys work during the fade', asyn
   await expect(reveal).toBeFocused()
   const exits = page.locator('.study-flight[inert][aria-hidden="true"] article')
   const first = exits.first()
-  expect((await first.boundingBox())!.x).toBeCloseTo(drag.left, 0)
+  // Moving the card into a fixed layer can change subpixel layout in Chromium.
+  const releaseLeft = await first.evaluate(
+    (node) => node.getBoundingClientRect().left
+  )
+  expect(Math.abs(releaseLeft - drag.left)).toBeLessThan(1)
   const ratingColor = (rating: string) =>
     page
       .locator(`[data-rating="${rating}"]`)

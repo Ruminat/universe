@@ -131,6 +131,26 @@ source "$1"
                                              headers + f"X-Universe-Ready-Candidate: {approval}\r\n"])
                     self.assertEqual(result.returncode == 0, expected)
 
+            command = 'source "$1"; release_follows_live "$2" "$3" "$4"'
+            state = root / "state"
+            state.mkdir()
+            (state / "repository.git").symlink_to(root / ".git")
+            approval = state / "history-cutover"
+            for active, candidate, approved_pair, allowed in (
+                (serving, web, None, True),
+                (sibling, web, None, False),
+                (sibling, web, (sibling, api), False),
+                (sibling, web, (serving, web), False),
+                (sibling, web, (sibling, web), True),
+            ):
+                with self.subTest(active=active, candidate=candidate, approval=approved_pair):
+                    approval.unlink(missing_ok=True)
+                    if approved_pair:
+                        approval.write_text(" ".join(approved_pair) + "\n")
+                    result = subprocess.run(["bash", "-c", command, "fixture", str(script),
+                                             str(state), active, candidate], capture_output=True)
+                    self.assertEqual(result.returncode == 0, allowed, result.stderr)
+
     def test_cutover_drains_mcp_before_api_and_waits_only_for_older_api(self):
         script = Path(__file__).resolve().parents[2] / "deploy/production/release-state.sh"
         command = r'''

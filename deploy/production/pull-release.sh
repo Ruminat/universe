@@ -6,11 +6,11 @@ root=/srv/universe-cutover-c724659
 here=$(cd -- "$(dirname -- "$0")" && pwd)
 # shellcheck source=release-state.sh
 source "$here/release-state.sh"
-repo=git@github.com:Ruminat/my-universe.git
+repo=git@github.com:Ruminat/universe.git
 ref=refs/tags/universe-production-candidate
 exec 9>/run/lock/universe-production-release
 flock -n 9 || exit 0
-export GIT_SSH_COMMAND="/usr/bin/ssh -F /dev/null -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$state/known_hosts -i $state/repository-key"
+export GIT_SSH_COMMAND="/usr/bin/ssh -F /dev/null -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$state/known_hosts -i $state/public-repository-key"
 if [[ ! -d "$state/repository.git" ]]; then
   git init --bare --quiet "$state/repository.git"
 fi
@@ -31,7 +31,7 @@ if [[ -f "$state/failed" && $(cat "$state/failed") == "$revision" ]] &&
 git --git-dir="$state/repository.git" -c core.hooksPath=/dev/null fetch --no-tags "$repo" refs/heads/main
 git --git-dir="$state/repository.git" merge-base --is-ancestor "$revision" FETCH_HEAD
 if [[ -n "$live" ]]; then
-  git --git-dir="$state/repository.git" merge-base --is-ancestor "$live" "$revision"
+  release_follows_live "$state" "$live" "$revision"
   headers=$(curl -fsS --max-time 5 -D - -o /dev/null http://127.0.0.1:18192/api/health) || headers=
   if backend_matches "$state/repository.git" "$live" "$revision" "$headers"; then
     backend_databases_ready 2 false || exit 0
