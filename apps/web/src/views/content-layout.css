@@ -1,0 +1,176 @@
+.content-card-placeholder:not(.content-card-preview) .fold-head,
+.content-card-placeholder:not(.content-card-preview) .fold-head > span {
+  align-items: center;
+}
+
+.content-card-placeholder:not(.content-card-preview) .fold-head > span {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+}
+
+.content-card-placeholder i,
+.vault-placeholder i {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--border);
+}
+
+.content-card-placeholder:not(.content-card-preview) .fold-head > i {
+  width: 8px;
+  margin-inline: 4px;
+}
+
+.content-card-placeholder:not(.content-card-preview)
+  .fold-head
+  > span
+  > i:first-child {
+  width: min(38%, 9rem);
+}
+
+.content-card-placeholder:not(.content-card-preview)
+  .fold-head
+  > span
+  > i:last-child {
+  width: min(24%, 5rem);
+  opacity: 0.65;
+}
+
+/* The height of an open card depends on its body, including wrapping and nested folds. */
+[data-content-skeleton]:not([data-measured])
+  :is(
+    .content-card-placeholder[data-open='true'],
+    :has(.content-card-placeholder[data-open='true'])
+  )
+  ~ * {
+  display: none;
+}
+
+.measured-skeleton {
+  position: relative;
+}
+
+.content-card-placeholder[data-card-id] {
+  overflow: hidden;
+}
+
+.measured-skeleton > .content-card-placeholder {
+  position: absolute;
+}
+
+/* Lazy card bodies can finish after the main page. */
+[data-reserved-height][data-open='true'] {
+  height: var(--saved-card-height);
+  overflow: clip;
+  align-content: start;
+}
+
+[data-universe-content]:has(> [data-measured]:not([hidden]))
+  > [data-phrasebook-host] {
+  display: none;
+}
+
+@keyframes show-content-skeleton {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .content-card-placeholder i {
+    animation: content-skeleton-pulse 1.7s 250ms ease-in-out infinite alternate;
+  }
+
+  @keyframes content-skeleton-pulse {
+    to {
+      opacity: 0.5;
+    }
+  }
+}
+
+.content-empty {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  min-height: 216px;
+  padding: 22px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  text-align: center;
+}
+
+.content-empty img {
+  object-fit: contain;
+}
+
+.content-empty h2 {
+  margin: 0;
+  color: var(--bright);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.content-bootstrap > .content-card-placeholder {
+  animation: show-content-skeleton 0s 160ms both;
+}
+.content-card-placeholder:not(.content-card-preview) .fold-head {
+  min-height: calc(1.5em + 28px);
+  cursor: default;
+}
+/* The regular header reserves space for its actual line wraps and actions. */
+.content-card-preview > .fold-head,
+.content-card-preview > .fold-actions,
+.content-heading-preview {
+  position: relative;
+  pointer-events: none;
+}
+.content-card-preview > .fold-head > *,
+.content-card-preview > .fold-actions > * {
+  visibility: hidden;
+}
+.widget-catalog h2.content-heading-preview {
+  color: transparent;
+}
+.content-card-preview > .fold-head::after,
+.content-heading-preview::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 18px;
+  top: calc(50% - 4px);
+  width: min(38%, 9rem);
+  height: 8px;
+  border-radius: 4px;
+  background: var(--border);
+}
+.content-heading-preview::after {
+  inset-inline-start: 0;
+  width: 5em;
+}
+.content-card-preview > .placeholder-body {
+  grid-column: 1 / -1;
+}
+.placeholder-body {
+  display: grid;
+  gap: 12px;
+  padding: 8px 18px 20px;
+}
+.placeholder-body i {
+  width: min(80%, 24rem);
+}
+.placeholder-body i:nth-child(2) {
+  width: min(62%, 18rem);
+}
+.placeholder-body i:last-child {
+  width: min(72%, 20rem);
+}
+[data-compact-headers]
+  .content-card-placeholder:not(.content-card-preview)
+  .fold-head {
+  min-height: 0;
+}

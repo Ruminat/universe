@@ -1,0 +1,40 @@
+:where(.widget-billing) .fields {
+  margin: 0;
+}
+:where(.widget-billing) .field {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 16px;
+  padding: 5px 0;
+  align-items: center;
+}
+:where(.widget-billing) .field dt {
+  color: var(--tok-lightblue);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+:where(.widget-billing) .field dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+:where(.widget-billing) .value {
+  color: var(--tok-orange);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  :where(.widget-billing) dd > .copy-control {
+    margin: -5px 0;
+  }
+}
+@media (max-width: 600px) {
+  :where(.widget-billing) .field {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 6px 0;
+  }
+}

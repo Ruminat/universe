@@ -1,0 +1,43 @@
+:where(.widget-travel) .year {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+:where(.widget-travel) .year + .year {
+  margin-top: 16px;
+}
+
+:where(.widget-travel) .year-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding-inline: 4px;
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+:where(.widget-travel) .year-title[data-active='true'] {
+  color: var(--tok-orange);
+}
+
+:where(.widget-travel) .year-count {
+  flex: none;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tok-number);
+}
+
+:where(.widget-travel) .year-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.space-trip-itinerary {
+  margin-top: 12px;
+}

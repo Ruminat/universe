@@ -1,0 +1,43 @@
+.space-documents .space-page-subsections {
+  gap: 5px;
+}
+
+.space-documents .space-page-subsections > .fold {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--tok) 5%, var(--panel));
+}
+
+.space-documents .space-page-markdown :is(ul, ol) {
+  margin-block: 8px;
+}
+
+.space-documents .space-page-markdown li {
+  padding-block: 4px;
+}
+
+.space-documents .space-page-markdown li + li {
+  margin-top: 0;
+  border-top: 1px solid var(--border);
+}
+
+.space-documents .space-page-markdown li::marker {
+  color: var(--tok);
+}
+
+.space-documents .space-page-markdown a {
+  color: var(--tok-lightblue);
+}
+
+.space-documents .space-document-link svg {
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 5px;
+  vertical-align: -0.18em;
+  color: var(--tok);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

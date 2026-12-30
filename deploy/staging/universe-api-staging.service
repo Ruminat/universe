@@ -1,0 +1,22 @@
+[Unit]
+Description=Universe API staging (synthetic SQLite)
+After=network.target
+
+[Service]
+User=universe-staging
+Group=universe-staging
+WorkingDirectory=/srv/universe-staging
+EnvironmentFile=/srv/universe-staging/secrets/auth.env
+Environment=UNIVERSE_CARDS_KEY_FILE=/srv/universe-staging/secrets/vault.key
+ExecStart=/srv/universe-staging/bin/universe-api -addr 127.0.0.1:18092 -sqlite /srv/universe-staging/data/universe.sqlite
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/srv/universe-staging/data
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+[Unit]
+Description=Poll for a tested Universe production release
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=30s
+AccuracySec=3s
+Unit=universe-release.service
+
+[Install]
+WantedBy=timers.target

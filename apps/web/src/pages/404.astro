@@ -1,0 +1,451 @@
+---
+import { Image } from 'astro:assets'
+import '@fontsource/fira-sans/400.css'
+import '@fontsource/fira-sans/500.css'
+import logo from '../assets/logo-universe.png'
+import cube from '../assets/universe-cube-640.webp'
+import cubeLarge from '../assets/universe-cube-1254.webp'
+import '../layouts/theme.css'
+---
+
+<!doctype html>
+<html lang='ru'>
+  <head>
+    <meta charset='utf-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1' />
+    <meta name='theme-color' content='#1b1917' />
+    <meta name='robots' content='noindex, nofollow, noarchive' />
+    <link rel='icon' type='image/png' sizes='32x32' href='/favicon-32.png' />
+    <title>404 · Страница не найдена · Universe</title>
+  </head>
+  <body>
+    <header>
+      <a class='brand' href='/' aria-label='Universe — на главную'>
+        <Image
+          src={logo}
+          width={24}
+          height={24}
+          densities={[1, 2, 3]}
+          format='png'
+          loading='eager'
+          alt=''
+        />
+        Universe
+      </a>
+      <span class='rule' aria-hidden='true'></span>
+    </header>
+    <main data-not-found>
+      <div class='message'>
+        <h1>
+          <span class='code'>404</span>
+          За краем карты
+        </h1>
+        <p>По этому адресу нет страницы.</p>
+        <a class='home' href='/'>
+          <svg
+            width='19'
+            height='19'
+            viewBox='0 0 24 24'
+            fill='none'
+            stroke='currentColor'
+            stroke-width='1.8'
+            stroke-linecap='round'
+            stroke-linejoin='round'
+            aria-hidden='true'
+          >
+            <path d='M20 12H4m7-7-7 7 7 7' />
+          </svg>
+          На главную
+        </a>
+      </div>
+      <div class='artwork'>
+        <div class='cube'>
+          <script is:inline>
+            ;(() => {
+              const cube = document.currentScript?.parentElement
+              if (!cube) return
+
+              cube.dataset.image = 'loading'
+              const previewTimer = setTimeout(() => {
+                cube.setAttribute('data-preview', '')
+              }, 200)
+
+              document.addEventListener(
+                'DOMContentLoaded',
+                () => {
+                  const image = cube.querySelector('.cube-full')
+                  if (!(image instanceof HTMLImageElement)) return
+
+                  /** @param {'ready' | 'failed'} state */
+                  const settle = (state) => {
+                    clearTimeout(previewTimer)
+                    cube.dataset.image = state
+                  }
+                  const fail = () => settle('failed')
+                  const reveal = async () => {
+                    try {
+                      await image.decode()
+                      settle('ready')
+                    } catch {
+                      if (image.complete) fail()
+                    }
+                  }
+
+                  image.addEventListener('load', reveal)
+                  image.addEventListener('error', fail)
+                  if (image.complete) void reveal()
+                },
+                { once: true }
+              )
+            })()
+          </script>
+          <div class='cube-placeholder'>
+            <img
+              class='cube-preview'
+              src='data:image/webp;base64,UklGRhABAABXRUJQVlA4IAQBAABwBwCdASooACgAPu1oqU6ppiOiKrqtUTAdiWYAxzQLjaahir9Wd9cVCXOB/GqyasRO6bLSraLwaxkAyXgRX+mdJbL67AD++b1cKEieKYUoB/pdlNGS+LeUlAXq6FEDdvBZ3qgKFnVEINfg8YxlOX8Z7BI+jIRbju0mm6XmgZdsSfSDZIVvAfmFIcZC08eJyTD0G+U9EFWwZ4/hdor5FQzjpL2zb51zUjRIIPFZhCZq7CsoHnwQ6XT4s3i19SYvL+SPI7MvveHjr/bBJ10QdB2xK+evCb6QkpbwCXsW67LngJlDRAA/M3dC0n9/EeOcVg+BcI9P5bM8tc5eHG1ITIesUGAAAA=='
+              width='40'
+              height='40'
+              alt='Спиральная галактика и планета с кольцами внутри прозрачного куба в медной оправе'
+            />
+          </div>
+          <img
+            class='cube-full'
+            src={cube.src}
+            srcset={`${cube.src} ${cube.width}w, ${cubeLarge.src} ${cubeLarge.width}w`}
+            sizes='(max-width: 700px) min(100vw, 430px), min(56vw, 730px)'
+            fetchpriority='high'
+            alt=''
+          />
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
+
+<style>
+  :root {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--bright);
+  }
+
+  body {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0;
+    padding: clamp(20px, 4svh, 52px) clamp(24px, 6vw, 96px);
+  }
+
+  header,
+  main {
+    width: 100%;
+    max-width: 1300px;
+    margin-inline: auto;
+  }
+
+  header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 24px;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 5px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding-block: 4px;
+    border-radius: 4px;
+    font-size: 1.15rem;
+    font-weight: 500;
+    letter-spacing: -0.035em;
+  }
+
+  .rule {
+    position: relative;
+    flex: 1;
+    height: 1px;
+    background: color-mix(in srgb, var(--focus) 25%, transparent);
+  }
+
+  .rule::after {
+    position: absolute;
+    inset: 50% 0 auto auto;
+    width: 12px;
+    aspect-ratio: 1;
+    transform: translateY(-50%);
+    background: var(--focus);
+    clip-path: polygon(
+      50% 0,
+      62% 38%,
+      100% 50%,
+      62% 62%,
+      50% 100%,
+      38% 62%,
+      0 50%,
+      38% 38%
+    );
+    content: '';
+  }
+
+  main {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.17fr);
+    align-items: center;
+    padding-block: 16px;
+  }
+
+  .message {
+    padding-left: clamp(0px, 2vw, 28px);
+  }
+
+  h1,
+  p {
+    margin: 0;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 3.5vw, 3.3rem);
+    line-height: 1.12;
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  .code {
+    display: block;
+    margin: 0 0 22px -0.045em;
+    color: var(--focus);
+    font-size: clamp(6.6rem, 12vw, 11rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 0.85;
+    letter-spacing: -0.07em;
+  }
+
+  p {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: clamp(1rem, 1.45vw, 1.25rem);
+    line-height: 1.5;
+  }
+
+  .home {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 48px;
+    margin-top: 32px;
+    padding-inline: 23px;
+    border-radius: 8px;
+    background: var(--focus);
+    color: var(--on-accent);
+    font-weight: 500;
+  }
+
+  @media (hover: hover) {
+    .home:hover {
+      background: var(--accent-hover);
+    }
+  }
+
+  .artwork {
+    display: grid;
+    place-items: center;
+    align-self: stretch;
+    container-type: size;
+  }
+
+  .cube {
+    position: relative;
+    overflow: clip;
+    width: min(100cqw, 100cqh, 730px);
+    mix-blend-mode: lighten;
+  }
+
+  .cube img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .cube-preview {
+    filter: blur(6px);
+  }
+
+  .cube-placeholder {
+    position: relative;
+  }
+
+  .cube-full {
+    position: absolute;
+    inset: 0;
+  }
+
+  .cube[data-image] :is(.cube-placeholder, .cube-full) {
+    opacity: 0;
+  }
+
+  .cube[data-image='loading'][data-preview] .cube-placeholder,
+  .cube[data-image='failed'] .cube-placeholder,
+  .cube[data-image='ready'] .cube-full {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cube[data-image] .cube-placeholder {
+      transition: opacity 280ms ease-out;
+    }
+
+    .cube[data-image='ready'] .cube-placeholder {
+      transition-delay: 260ms;
+    }
+
+    .cube[data-preview][data-image='ready'] .cube-full {
+      transition: opacity 260ms ease-out;
+    }
+
+    .cube[data-preview]:is([data-image='loading'], [data-image='ready'])
+      .cube-placeholder::after {
+      position: absolute;
+      inset: 0;
+      backdrop-filter: blur(15px);
+      mask-image: radial-gradient(ellipse, #000 12%, transparent 68%);
+      mask-size: 70% 70%;
+      mask-repeat: no-repeat;
+      animation: cube-blur-drift 5.2s ease-in-out infinite;
+      content: '';
+    }
+
+    .cube[data-preview][data-image='ready'] .cube-placeholder::after {
+      animation-play-state: paused;
+    }
+
+    @keyframes cube-blur-drift {
+      0%,
+      100% {
+        mask-position: -12% 45%;
+      }
+
+      25% {
+        mask-position: 45% -12%;
+      }
+
+      50% {
+        mask-position: 112% 55%;
+      }
+
+      75% {
+        mask-position: 48% 112%;
+      }
+    }
+  }
+
+  @media (max-height: 650px) {
+    body {
+      padding-block: clamp(8px, 2.4dvh, 12px) clamp(10px, 4dvh, 20px);
+    }
+
+    main {
+      padding-block: 8px;
+    }
+
+    .code {
+      margin-bottom: 12px;
+      font-size: clamp(4rem, 17dvh, 8rem);
+    }
+
+    .home {
+      margin-top: 16px;
+    }
+  }
+
+  @media (max-width: 700px) and (orientation: portrait) {
+    body {
+      --gutter: 24px;
+      padding-inline: var(--gutter);
+    }
+
+    main {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows:
+        minmax(0, min(calc(100vw - 2 * var(--gutter)), 430px))
+        auto;
+      align-content: center;
+      justify-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .message {
+      padding-left: 0;
+    }
+
+    .artwork {
+      grid-row: 1;
+      justify-self: stretch;
+    }
+
+    .code {
+      margin: 0 0 12px;
+      font-size: 5.5rem;
+    }
+
+    .home {
+      margin-top: 22px;
+    }
+  }
+
+  @media (max-height: 650px) and (max-width: 700px) and (orientation: portrait) {
+    main {
+      gap: 0;
+    }
+
+    .code {
+      font-size: 4rem;
+    }
+
+    .home {
+      margin-top: 16px;
+    }
+  }
+
+  @media (max-width: 519px) and (orientation: landscape) {
+    body {
+      padding-inline: 16px;
+    }
+
+    main {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .message {
+      padding-left: 0;
+    }
+
+    h1 {
+      font-size: clamp(1.35rem, 6vw, 2rem);
+    }
+
+    .home {
+      gap: 8px;
+      padding-inline: 12px;
+    }
+  }
+</style>

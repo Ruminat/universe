@@ -1,0 +1,189 @@
+.flashcard-import-dialog {
+  width: min(36rem, calc(100% - 32px));
+  max-block-size: calc(100dvh - 32px);
+  padding: 0;
+  border: 1px solid var(--guide);
+  border-radius: 16px;
+  background: var(--study-surface);
+  color: var(--bright);
+}
+
+.flashcard-import-dialog::backdrop {
+  background: var(--overlay);
+}
+
+.flashcard-import-dialog form {
+  --inset: clamp(12px, 4vw, 20px);
+  display: grid;
+  max-height: calc(100dvh - 36px);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.flashcard-import-content {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--inset) var(--inset) 6px;
+  overflow: auto;
+}
+
+.flashcard-import-dialog h2 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.flashcard-import-lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.flashcard-import-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.flashcard-import-copy svg {
+  width: 16px;
+  height: 16px;
+}
+
+.flashcard-import-copy-status {
+  color: var(--study-accent);
+  font-size: 13px;
+}
+
+.flashcard-import-prompt {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 13px;
+}
+
+.flashcard-import-prompt summary {
+  padding: 10px 12px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.flashcard-import-prompt summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+.flashcard-import-prompt pre {
+  margin: 0;
+  padding: 0 12px 12px;
+  max-block-size: 12rem;
+  overflow: auto;
+  color: var(--bright);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.flashcard-import-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.flashcard-import-field label {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.flashcard-import-field textarea {
+  width: 100%;
+  min-width: 0;
+  height: clamp(90px, 22dvh, 180px);
+  padding: 10px 12px;
+  border: 1px solid var(--guide);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--bright);
+  font-size: 16px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.flashcard-import-field textarea:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.flashcard-import-ready {
+  color: var(--study-remember);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.flashcard-import-error {
+  margin: 0;
+  color: var(--study-again);
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.flashcard-import-error:empty {
+  position: absolute;
+}
+
+.flashcard-import-actions {
+  display: flex;
+  padding: 10px var(--inset) var(--inset);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 390px) {
+  .flashcards .flashcard-import-actions button {
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+}
+
+@media (hover: hover) {
+  .flashcard-import-prompt summary:hover {
+    color: var(--bright);
+  }
+}
+
+@media (min-width: 600px) and (max-height: 480px) {
+  .flashcard-import-content {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    column-gap: 16px;
+  }
+
+  .flashcard-import-field {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    align-content: start;
+  }
+
+  .flashcard-import-field textarea {
+    height: 120px;
+  }
+
+  .flashcard-import-prompt {
+    grid-column: 1;
+    align-self: start;
+  }
+
+  .flashcard-import-ready,
+  .flashcard-import-error {
+    grid-column: 2;
+  }
+}

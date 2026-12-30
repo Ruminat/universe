@@ -1,0 +1,10 @@
+[Unit]
+Description=Apply the tested Universe main release
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/universe-production/pull-release.sh
+TimeoutStartSec=35min
+UMask=0077

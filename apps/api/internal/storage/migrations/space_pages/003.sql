@@ -1,0 +1,1 @@
+ALTER TABLE space_pages ADD COLUMN icon TEXT NOT NULL DEFAULT '';

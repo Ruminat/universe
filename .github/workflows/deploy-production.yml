@@ -1,0 +1,74 @@
+name: Deploy Production
+
+on:
+  workflow_run:
+    workflows: [Codecheck]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: universe-production
+  queue: max
+
+env:
+  RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+
+jobs:
+  mark-production-candidate:
+    if: >-
+      vars.UNIVERSE_PRODUCTION_DEPLOY_ENABLED == 'true' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: universe-web-production
+    permissions:
+      contents: write
+    outputs:
+      current: ${{ steps.mark.outputs.current }}
+    steps:
+      - name: Mark the tested main commit for the VPS
+        id: mark
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          head=$(gh api "$repo/git/ref/heads/main" --jq .object.sha)
+          if [[ "$head" != "$RELEASE_SHA" ]]; then exit 0; fi
+          ref=tags/universe-production-candidate
+          if gh api "$repo/git/matching-refs/$ref" --jq '.[].ref' | grep -Fxq "refs/$ref"; then
+            gh api -X PATCH "$repo/git/refs/$ref" -f sha="$RELEASE_SHA" -F force=false --silent
+          else
+            gh api -X POST "$repo/git/refs" -f ref="refs/$ref" -f sha="$RELEASE_SHA" --silent
+          fi
+          echo 'current=true' >> "$GITHUB_OUTPUT"
+
+  deploy-production:
+    if: needs.mark-production-candidate.outputs.current == 'true'
+    needs: mark-production-candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: universe-web-production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Build and audit public assets
+        run: |
+          npm run build:web
+          UNIVERSE_RELEASE_SHA="$RELEASE_SHA" node deploy/staging/prepare-assets.mjs
+          npm run audit:web
+      - name: Release and verify production Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_PRODUCTION_WORKERS_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CF_PRODUCTION_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: bash deploy/deploy-web-production.sh

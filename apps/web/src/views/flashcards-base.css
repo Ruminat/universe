@@ -1,0 +1,146 @@
+.flashcards {
+  position: relative;
+  --study-accent: var(--tok-orange);
+  --study-surface: var(--panel);
+  --study-remember: var(--tok-green);
+  --study-again: var(--tok-red);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+
+[data-universe-content][data-content-state='offline'][data-has-content='true']:has(
+    .flashcards
+  )
+  > .content-feedback {
+  position: static;
+  width: 100%;
+  max-width: none;
+}
+
+.flashcards svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.flashcards button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--guide);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--bright);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.flashcards button:disabled {
+  opacity: 0.63;
+  cursor: wait;
+}
+
+@media (pointer: fine) {
+  .flashcards .study-reveal:focus {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+}
+
+@media (hover: hover) {
+  .flashcards button:hover:enabled {
+    filter: brightness(1.13);
+    border-color: currentColor;
+  }
+}
+
+.flashcards .study-primary {
+  border-color: transparent;
+  background: var(--study-accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.flashcards .study-quiet {
+  min-height: 32px;
+  padding: 5px 8px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--study-accent);
+  font-size: 14px;
+}
+
+.flashcards .flashcard-delete {
+  flex: none;
+  margin-inline-start: auto;
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+  color: var(--muted);
+}
+
+.flashcard-delete svg {
+  width: 18px;
+  height: 18px;
+}
+
+.flashcard-delete-dialog {
+  box-sizing: border-box;
+  width: min(25rem, calc(100% - 32px));
+  padding: 20px;
+  border: 1px solid var(--guide);
+  border-radius: 16px;
+  background: var(--study-surface);
+  color: var(--bright);
+}
+
+.flashcard-delete-dialog::backdrop {
+  background: var(--overlay);
+}
+
+.flashcard-delete-dialog h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.flashcard-delete-dialog :is(p, .flashcard-delete-description) {
+  margin: 12px 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.flashcard-delete-dialog .flashcard-delete-description {
+  max-block-size: min(30svh, 9rem);
+  overflow: auto;
+}
+
+.flashcard-delete-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.flashcards .flashcard-delete-confirm {
+  border-color: transparent;
+  background: var(--study-again);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.flashcard-delete-confirm[aria-disabled='true'] {
+  opacity: 0.63;
+  cursor: wait;
+}

@@ -1,0 +1,23 @@
+name: Set up Universe tools
+description: Installs the pinned toolchain and, unless disabled, npm dependencies from the npm cache.
+
+inputs:
+  npm:
+    description: Install npm dependencies.
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - uses: jdx/mise-action@v5
+    - if: inputs.npm == 'true'
+      uses: actions/cache@v4
+      with:
+        path: ~/.npm
+        key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json', 'mise.toml') }}
+        restore-keys: npm-${{ runner.os }}-
+    - if: inputs.npm == 'true'
+      shell: bash
+      run: npm ci --prefer-offline --no-audit --no-fund
+      env:
+        HUSKY: '0'

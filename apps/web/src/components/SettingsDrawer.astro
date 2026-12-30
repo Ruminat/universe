@@ -1,0 +1,272 @@
+---
+import PhosphorIcon from './PhosphorIcon.astro'
+import XIcon from '@phosphor-icons/core/regular/x.svg?raw'
+---
+
+<dialog id='settings-drawer' aria-labelledby='settings-title'>
+  <header class='settings-head'>
+    <h2 id='settings-title'>Настройки</h2>
+    <button type='button' aria-label='Закрыть настройки' autofocus>
+      <PhosphorIcon svg={XIcon} />
+    </button>
+  </header>
+  <div class='universe-account settings-content'></div>
+</dialog>
+
+<script>
+  const drawer = document.querySelector<HTMLDialogElement>('#settings-drawer')!
+  const viewport = window.visualViewport
+  if (viewport) {
+    const updateViewport = () => {
+      if (!drawer.open) return
+      const bottom = Math.max(
+        0,
+        document.documentElement.clientHeight -
+          viewport.height -
+          viewport.offsetTop
+      )
+      drawer.style.setProperty(
+        '--settings-viewport-height',
+        `${viewport.height}px`
+      )
+      drawer.style.setProperty('--settings-viewport-bottom', `${bottom}px`)
+    }
+    drawer.addEventListener('toggle', updateViewport)
+    viewport.addEventListener('resize', updateViewport)
+    viewport.addEventListener('scroll', updateViewport)
+  }
+</script>
+
+<style>
+  :global(html:has(#settings-drawer[open])) {
+    overflow: hidden;
+    scrollbar-gutter: auto;
+  }
+  :global(body:has(#settings-drawer[open])) {
+    margin-inline-end: var(--settings-scrollbar-width);
+  }
+  dialog {
+    --settings-offset: translateX(100%);
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(30rem, 100%);
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    overflow: hidden;
+  }
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+    transition: transform var(--t-fold) var(--fold-ease);
+  }
+  @starting-style {
+    dialog[open] {
+      transform: var(--settings-offset);
+    }
+  }
+  dialog[data-closing] {
+    transform: var(--settings-offset);
+  }
+  dialog::backdrop {
+    background: var(--overlay);
+  }
+  .settings-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: max(6px, env(safe-area-inset-top))
+      max(10px, env(safe-area-inset-right)) 6px
+      max(18px, env(safe-area-inset-left));
+    border-bottom: 1px solid var(--border);
+  }
+  .settings-head h2 {
+    margin: 0;
+    color: var(--bright);
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .settings-head button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .settings-head :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+  .settings-head button[aria-disabled='true'] {
+    opacity: 0.65;
+    cursor: default;
+  }
+  @media (hover: hover) {
+    .settings-head button:not([aria-disabled='true']):hover {
+      background: var(--hover);
+      color: var(--bright);
+    }
+  }
+  #settings-drawer .settings-content {
+    width: 100%;
+    margin: 0;
+    padding: 14px max(18px, env(safe-area-inset-right))
+      max(16px, env(safe-area-inset-bottom))
+      max(18px, env(safe-area-inset-left));
+    font-size: 14px;
+    line-height: 1.4;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .settings-content :global(#session > nav),
+  .settings-content :global(#session h1),
+  .settings-content :global(#session header:has(#account-email[hidden])) {
+    display: none;
+  }
+  #settings-drawer :global(#session) {
+    gap: 14px;
+  }
+  #settings-drawer :global(#session h2) {
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  #settings-drawer :global(.admin-invitations) {
+    gap: 10px;
+  }
+  #settings-drawer :global(#invite-form label),
+  #settings-drawer :global(.admin-invitations h3) {
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 400;
+  }
+  #settings-drawer :global(.settings-panel) {
+    border-color: var(--border);
+    border-radius: 6px;
+    background: transparent;
+  }
+  #settings-drawer :global(#invite-form) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 8px;
+    padding: 0;
+    border: 0;
+  }
+  #settings-drawer :global(#invite-email),
+  #settings-drawer :global(#session button),
+  #settings-drawer :global(#session a) {
+    min-height: 34px;
+    padding: 5px 8px;
+    border-radius: 5px;
+  }
+  #settings-drawer :global(#invite-form button) {
+    font-size: 13px;
+  }
+  #settings-drawer :global(#invite-form button svg) {
+    display: none;
+  }
+  #settings-drawer :global(#session svg) {
+    width: 16px;
+    height: 16px;
+  }
+  #settings-drawer :global(#session .settings-row) {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  #settings-drawer :global(#session .settings-danger),
+  #settings-drawer :global(.grant-row + .grant-row) {
+    border-color: var(--border);
+  }
+  #settings-drawer :global(#session .settings-danger) {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+  #settings-drawer :global(#session .grant-row) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 5px 8px 5px 10px;
+  }
+  #settings-drawer :global(#session .login-access-row) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #settings-drawer :global(.grant-details) {
+    gap: 0;
+  }
+  #settings-drawer :global(.grant-term) {
+    font-size: 12px;
+  }
+  #settings-drawer :global(#session .grant-row button) {
+    grid-column: auto;
+    position: relative;
+    width: 36px;
+    min-height: 36px;
+    padding: 0;
+    border-color: transparent;
+    font-size: 0;
+    color: var(--muted);
+  }
+  #settings-drawer :global(#session .grant-row button)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 18px;
+    height: 18px;
+    background: currentColor;
+    mask: url('@phosphor-icons/core/regular/link-break.svg') center / contain
+      no-repeat;
+  }
+  #settings-drawer :global(#session .login-access-row button)::before {
+    mask-image: url('@phosphor-icons/core/regular/trash.svg');
+  }
+  @media (hover: hover) {
+    #settings-drawer :global(#session .grant-row button:hover:enabled) {
+      color: var(--tok-red);
+    }
+  }
+  #settings-drawer :global(#session #codex-status:not(:empty)) {
+    padding: 6px 10px;
+  }
+  @media (max-width: 767px) {
+    dialog {
+      --settings-offset: translateY(100%);
+      --settings-height: var(--settings-viewport-height, 100dvh);
+      inset: auto 0 var(--settings-viewport-bottom, 0px);
+      width: 100%;
+      height: auto;
+      max-height: min(
+        calc(var(--settings-height) * 0.88),
+        calc(var(--settings-height) - env(safe-area-inset-top) - 12px)
+      );
+      border: 0;
+      border-top: 1px solid var(--border);
+      border-radius: 16px 16px 0 0;
+    }
+    .settings-head {
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+  }
+  @media (pointer: coarse) {
+    #settings-drawer :global(#invite-email) {
+      font-size: 16px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    dialog[open] {
+      transition: none;
+    }
+  }
+</style>

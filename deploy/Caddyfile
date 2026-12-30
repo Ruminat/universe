@@ -1,0 +1,20 @@
+# Запасной вариант: на VPS сейчас nginx, см. nginx.conf.
+# Конфиг Caddy для VPS. Добавить блок в /etc/caddy/Caddyfile и выполнить:
+#   sudo systemctl reload caddy
+# Пути предполагают VPS_PATH=/srv/universe.
+
+universe.shrek-labs.ru {
+	encode gzip zstd
+
+	# Запрет индексации на уровне HTTP-заголовка (работает и для PDF)
+	header X-Robots-Tag "noindex, nofollow, noarchive"
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8091
+	}
+
+	handle {
+		root * /srv/universe/site
+		file_server
+	}
+}

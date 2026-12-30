@@ -1,0 +1,60 @@
+.widget-files .document-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+}
+
+.widget-files .document-tools .meta {
+  margin: 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.widget-files .document-tools .meta:empty {
+  display: none;
+}
+
+.widget-files .document-search {
+  position: relative;
+  width: min(100%, 360px);
+}
+
+.widget-files .document-search svg {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.widget-files .document-search .input {
+  width: 100%;
+  min-height: 36px;
+  padding-inline-start: 34px;
+}
+
+.widget-files .document-folders {
+  display: grid;
+  gap: 5px;
+}
+
+.widget-files .document-folders > div > .fold {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--tok) 5%, var(--panel));
+}
+
+.widget-files .document-folders > div > .fold > .fold-body {
+  padding: 0;
+  margin: 0;
+  border-inline-start: 0;
+}
+
+.widget-files .document-folders > div > .fold > .fold-body > .fold-content {
+  padding: 0 8px 6px;
+}

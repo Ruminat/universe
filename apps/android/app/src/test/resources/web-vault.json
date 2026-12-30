@@ -1,0 +1,29 @@
+{
+  "device": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "pin": "123456",
+  "data": {
+    "items": [
+      {
+        "id": "group",
+        "name": "Тест",
+        "items": [
+          {
+            "id": "secret",
+            "name": "Совместимость",
+            "value": "test-only 🔐",
+            "fields": [
+              {
+                "id": "field",
+                "name": "Срок",
+                "value": "2030-01",
+                "hidden": false
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "blob": "{\"v\":1,\"iter\":600000,\"dk\":\"Yw3NKWbE\",\"pl\":6,\"salt\":\"6M1USevhcouJm7zcXCQJtg\",\"iv\":\"olicKuJADucFQYjm\",\"ct\":\"ujjkH5mzVuaA4TKbLKdTJ-q8JJ0HNnDPoDj3BTd-_uAQvjUOJ63fsrEkj8PGWxmRMkX6HVg96gK5Dg9bBEjw8oOD1ZtedSxDmV4Xj3KpFNRXSghbFjlSo4v8lFrQuJuaZye1A_15vPqUzpmEO-uZs3B7LyiGYt32wKLTVueFmKo_rbsQYt_b-4Nl-1wO65fiuIjGZBnHJuYreZDcn7UT9NoVZOryie-hRGEDtNsRrBjxAo8CvA4TPKecxRsTo6bySWqlaqhbaJ_MPSL9fHyHsFg_XLZp2pXMOpbHSfJwV98\"}",
+  "deviceBlob": "{\"v\":2,\"iter\":0,\"dk\":\"Yw3NKWbE\",\"salt\":\"hrE-l7v70PddpAoP2HLvMQ\",\"iv\":\"mI3sC3NsK5P1Zz_1\",\"ct\":\"1dqWoFTmX3Avvhhf36WPsxxDsbgqurNI1kxKT4C7G4K1W1XhclrTXECTfJGFHj_VDhWQeQH1W77MXiRH4yg7mjgTrLOTaY9VXgLCLybwv3NjmVZ9bfWoQ11VM-kcgqSbxiD8sU3pNGPZsmbo_AllWLWrd_huMbXDSdHZWU4ket0lU2ewXr-IN6om9KEtWoOX41LnQjKZsoJxHo0k2Mua5ct8puaVjxPnAzXW5suk-m_HjY5MSTX7O5tPko5Av6hiLqQANzpXxwevI1iGrmDHnkxjkulI_E1a65LRgvGYKIw\"}"
+}

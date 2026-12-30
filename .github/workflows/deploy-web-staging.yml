@@ -1,0 +1,32 @@
+name: Deploy Web Staging
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: universe-web-staging
+  cancel-in-progress: false
+
+jobs:
+  codecheck:
+    if: vars.UNIVERSE_STAGING_DEPLOY_ENABLED == 'true'
+    uses: ./.github/workflows/codecheck.yml
+
+  deploy:
+    needs: codecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: universe-web-staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: npm run build:web && node deploy/staging/prepare-assets.mjs
+      - name: Deploy staging Worker and assets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_STAGING_WORKERS_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CF_STAGING_ACCOUNT_ID }}
+        run: npm exec -- wrangler deploy --no-autoconfig --no-upload-source-maps --config deploy/staging/wrangler.jsonc
+      - run: bash deploy/staging/smoke.sh

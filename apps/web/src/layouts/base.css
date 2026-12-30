@@ -1,0 +1,140 @@
+* {
+  box-sizing: border-box;
+}
+
+body:not([data-surface='section']) :is(.nav, .top),
+body:not([data-surface='pending']) [data-session-pending],
+body[data-surface='pending'] .content-bootstrap,
+body[data-surface='account'] main.page {
+  display: none !important;
+}
+
+body[data-logout-pending] :is(.nav, .top, main.page) {
+  visibility: hidden;
+}
+
+/* hidden должен работать и на элементах с display: grid/flex (фильтры на страницах) */
+[hidden] {
+  display: none !important;
+}
+
+/* Переход между страницами: короткое затухание, навигация остаётся на месте (Chrome, Safari; в остальных — как раньше) */
+@view-transition {
+  navigation: auto;
+}
+
+.nav {
+  view-transition-name: nav;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.16s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+/* Найденное поиском: короткая подсветка (src/components/Search.astro, reveal в fold-dom.ts) */
+.search-hit {
+  animation: search-hit 1.6s ease-out;
+  border-radius: 4px;
+}
+
+@keyframes search-hit {
+  from,
+  30% {
+    background-color: color-mix(in srgb, var(--tok-yellow) 22%, transparent);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+/* Применение сохранённого состояния — без анимации */
+.no-anim *,
+.no-anim *::before,
+.no-anim *::after {
+  transition: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  /* Телефон: без синей вспышки при нажатии и без самовольного увеличения шрифта при повороте */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+::selection {
+  background: var(--selection);
+}
+
+/* Фокус с клавиатуры — одна рамка на весь сайт; :where — компонентам можно переопределить */
+:where(:focus-visible) {
+  outline: 1px solid var(--focus);
+  outline-offset: 1px;
+}
+
+::placeholder {
+  color: var(--placeholder);
+}
+
+a {
+  color: var(--tok-lightblue);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  a:hover {
+    text-decoration: underline;
+  }
+}
+
+.top {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 28px 24px 20px;
+}
+
+.brand {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 22px;
+  color: var(--bright);
+  letter-spacing: -0.01em;
+}
+
+.brand[tabindex='-1']:focus {
+  outline: none;
+}
+
+.page {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0 24px max(32px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@media (max-width: 600px) {
+  .top {
+    padding: 24px 16px 16px;
+  }
+  .page {
+    padding-inline: 12px;
+  }
+}

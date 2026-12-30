@@ -1,0 +1,44 @@
+:where(.widget-sources) .sections {
+  display: flex;
+  flex-direction: column;
+}
+:where(.widget-sources) .list {
+  margin: 2px 0 8px;
+  padding-left: 18px;
+}
+:where(.widget-sources) .list li {
+  padding: 2px 0;
+  font-size: 14px;
+}
+:where(.widget-sources) .list li::marker {
+  color: var(--muted);
+}
+:where(.widget-sources) .recent-documents {
+  list-style: none;
+  margin: 4px 0 18px;
+  padding: 0;
+}
+:where(.widget-sources) .recent-documents li {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+:where(.widget-sources) .doc-date {
+  color: var(--tok-number);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+:where(.widget-sources) .archive-title {
+  margin: 14px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+@media (max-width: 600px) {
+  :where(.widget-sources) .recent-documents li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

@@ -1,0 +1,33 @@
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name ${origin_host};
+    ssl_certificate /etc/letsencrypt/live/${origin_host}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${origin_host}/privkey.pem;
+    access_log off;
+
+    include snippets/cloudflare-only.conf;
+    client_max_body_size 1m;
+    client_body_timeout 10s;
+    add_header Cache-Control "private, no-store" always;
+    add_header Cloudflare-CDN-Cache-Control "no-store" always;
+    add_header X-Robots-Tag "noindex, nofollow, noarchive" always;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/letsencrypt;
+        try_files $uri =404;
+    }
+    location / {
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host ${ingress_host};
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_hide_header Cache-Control;
+        proxy_hide_header Cloudflare-CDN-Cache-Control;
+        proxy_hide_header X-Robots-Tag;
+        proxy_buffering off;
+        proxy_read_timeout 5m;
+        proxy_next_upstream off;
+        proxy_pass http://127.0.0.1:${ingress_port};
+    }
+}

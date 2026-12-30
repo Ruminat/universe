@@ -1,0 +1,1 @@
+ALTER TABLE private_cards ADD COLUMN color TEXT NOT NULL DEFAULT '';

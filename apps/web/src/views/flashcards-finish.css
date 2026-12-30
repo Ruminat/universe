@@ -1,0 +1,139 @@
+.study-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: clamp(4px, 3svh, 32px) 0;
+  text-align: center;
+}
+
+.study-empty h3 {
+  font-size: 22px;
+}
+
+.study-empty p,
+.study-notice,
+.study-error p {
+  margin: 0;
+}
+
+.flashcards .study-finish-ring {
+  width: clamp(60px, 11svh, 92px);
+  height: auto;
+  stroke-width: 6;
+}
+
+.study-finish-status {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.study-finish .study-undo {
+  margin-top: -8px;
+}
+
+.study-finish-track {
+  stroke: color-mix(in srgb, var(--study-again) 35%, var(--guide));
+}
+
+.study-finish-share {
+  stroke: var(--study-remember);
+  stroke-dasharray: var(--percent) 100;
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+
+.study-finish-check {
+  stroke: var(--bright);
+  stroke-dasharray: 100;
+}
+
+.study-empty .study-finish-praise {
+  color: var(--study-accent);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.study-finish-stats {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.study-finish-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+}
+
+.study-finish-stats dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.study-finish-stats dd {
+  margin: 0;
+  color: var(--bright);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.study-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.study-notice,
+.study-error {
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.study-notice:empty {
+  position: absolute;
+  inset: auto;
+}
+
+.study-error,
+.study-sync {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.study-sync,
+.study-error,
+.study-notice {
+  text-wrap: balance;
+}
+
+.study-status {
+  display: grid;
+  align-items: center;
+}
+
+.study-status:empty {
+  display: none;
+}
+
+.study-status .study-notice {
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.study-empty p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.study-error p {
+  color: var(--study-again);
+}

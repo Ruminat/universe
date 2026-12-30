@@ -1,0 +1,14 @@
+:where(.widget-medicine) .medicine-heading {
+  margin: 16px 2px 0;
+}
+:where(.widget-medicine) .medicine-heading h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--bright);
+}
+:where(.widget-medicine) .medicine-heading p {
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}

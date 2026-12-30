@@ -1,0 +1,166 @@
+.widget-doc-tree {
+  display: grid;
+  gap: 2px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.widget-doc-tree .widget-doc-tree {
+  margin: 2px 0 4px 12px;
+  padding-inline-start: 9px;
+  border-inline-start: 1px solid var(--guide);
+}
+
+.widget-doc-tree .doc-row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+.widget-doc-tree .doc-file {
+  border-bottom: 1px solid var(--border);
+}
+
+.widget-doc-tree .doc-group {
+  grid-template-columns: 26px minmax(0, 1fr) 16px;
+  background: color-mix(in srgb, var(--tok) 7%, var(--panel));
+  cursor: pointer;
+  list-style: none;
+}
+
+.widget-doc-tree .doc-group::-webkit-details-marker {
+  display: none;
+}
+
+.widget-doc-tree .doc-icon {
+  width: 26px;
+  height: 26px;
+  padding: 5px;
+  border-radius: 6px;
+  color: var(--doc-tone, var(--muted));
+  background: color-mix(in srgb, currentColor 11%, transparent);
+}
+
+.widget-doc-tree :is(.doc-icon, .doc-chevron, .doc-signature svg) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.widget-doc-tree .doc-chevron {
+  align-self: center;
+  color: var(--muted);
+  width: 16px;
+  height: 16px;
+  transition: transform var(--t-fold) var(--fold-ease);
+}
+
+.widget-doc-tree details[open] > .doc-group .doc-chevron {
+  transform: rotate(90deg);
+}
+
+.widget-doc-tree .k-pdf {
+  --doc-tone: var(--tok-red);
+}
+.widget-doc-tree .k-doc {
+  --doc-tone: var(--tok-blue);
+}
+.widget-doc-tree .k-sheet {
+  --doc-tone: var(--tok-green);
+}
+.widget-doc-tree .k-image {
+  --doc-tone: var(--tok-purple);
+}
+.widget-doc-tree .k-archive {
+  --doc-tone: var(--tok-yellow);
+}
+.widget-doc-tree .k-xml {
+  --doc-tone: var(--tok-orange);
+}
+.widget-doc-tree .k-cad {
+  --doc-tone: var(--tok-teal);
+}
+.widget-doc-tree .k-folder {
+  --doc-tone: var(--tok);
+}
+.widget-doc-tree .k-series {
+  --doc-tone: var(--tok-lightblue);
+}
+
+.widget-doc-tree .doc-description {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.widget-doc-tree .doc-title {
+  justify-self: start;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.widget-doc-tree .doc-title[href] {
+  color: var(--tok-lightblue);
+}
+
+.widget-doc-tree .doc-group .doc-title {
+  color: var(--bright);
+}
+
+.widget-doc-tree .doc-gist,
+.widget-doc-tree .doc-meta {
+  margin: 0;
+}
+
+.widget-doc-tree .doc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 9px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.widget-doc-tree .doc-meta time {
+  color: var(--tok-number);
+}
+
+.widget-doc-tree .doc-signature {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  min-height: 18px;
+  color: var(--tok-teal);
+}
+
+.widget-doc-tree .doc-signature svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (hover: hover) {
+  .widget-doc-tree .doc-group:hover {
+    background: var(--hover);
+  }
+}
+
+@media (pointer: coarse) {
+  .widget-doc-tree a.doc-signature {
+    width: 32px;
+    min-height: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .widget-doc-tree .doc-chevron {
+    transition: none;
+  }
+}

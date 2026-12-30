@@ -1,0 +1,233 @@
+name: Codecheck
+
+on:
+  pull_request:
+  push:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codecheck-${{ github.workflow }}-${{ github.ref }}
+  queue: max
+
+env:
+  GOCACHE: /home/runner/.cache/go-build
+  GOMODCACHE: /home/runner/go/pkg/mod
+  GOLANGCI_LINT_CACHE: /home/runner/.cache/golangci-lint
+  PLAYWRIGHT_BROWSERS_PATH: /home/runner/.cache/ms-playwright
+  # The explicit Go and Prettier cache saves run only on pushes to main.
+  SAVE_CACHE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      web: ${{ steps.plan.outputs.web }}
+      api: ${{ steps.plan.outputs.api }}
+      go_packages: ${{ steps.plan.outputs.go_packages }}
+      ui: ${{ steps.plan.outputs.ui }}
+      browser: ${{ steps.plan.outputs.browser }}
+      worker: ${{ steps.plan.outputs.worker }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Select the parts affected since the last tested commit
+        id: plan
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/codecheck.mjs --github
+
+  common:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: npm run codecheck:production
+      - run: npm run test:codecheck
+      - uses: actions/cache/restore@v4
+        with:
+          path: node_modules/.cache/prettier
+          key: prettier-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
+          restore-keys: prettier-${{ hashFiles('package-lock.json') }}-
+      - run: npm run format:check:prettier
+      - if: env.SAVE_CACHE == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: node_modules/.cache/prettier
+          key: prettier-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
+
+  web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true' || needs.changes.outputs.worker == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - if: needs.changes.outputs.web == 'true'
+        run: npm run typecheck
+      - if: needs.changes.outputs.web == 'true'
+        run: npm run lint:web
+      - if: needs.changes.outputs.web == 'true'
+        run: npm run test:web
+      - run: npm run build:web
+      - name: Validate Cloudflare staging bundle
+        if: needs.changes.outputs.worker == 'true'
+        run: npm run codecheck:worker
+
+  api:
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          npm: 'false'
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ env.GOCACHE }}
+            ${{ env.GOMODCACHE }}
+            ${{ env.GOLANGCI_LINT_CACHE }}
+          key: go-api-${{ hashFiles('mise.toml', 'apps/api/go.sum') }}-${{ github.run_id }}
+          restore-keys: |
+            go-api-${{ hashFiles('mise.toml', 'apps/api/go.sum') }}-
+            go-api-
+      - run: npm run lint:go
+      - run: npm run format:check:go
+      - name: Go vet and race tests
+        run: npm run test:go
+        env:
+          UNIVERSE_CODECHECK_GO_PACKAGES: ${{ needs.changes.outputs.go_packages }}
+          # The build cache stays; test results are never taken from the cache.
+          GOFLAGS: -count=1
+      - run: npm run build:api
+      - if: always() && env.SAVE_CACHE == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ env.GOCACHE }}
+            ${{ env.GOMODCACHE }}
+            ${{ env.GOLANGCI_LINT_CACHE }}
+          key: go-api-${{ hashFiles('mise.toml', 'apps/api/go.sum') }}-${{ github.run_id }}
+
+  ui:
+    needs: changes
+    if: needs.changes.outputs.ui == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: npm run typecheck:browser
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npm run playwright:install -- --with-deps
+      - name: Verify isolated UI scenarios
+        id: ui
+        run: npm run codecheck:ui
+      - name: Save UI failure traces
+        if: failure() && steps.ui.conclusion == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-test-results
+          path: ignored/playwright-ui-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  browser:
+    needs: changes
+    if: needs.changes.outputs.browser == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ env.GOCACHE }}
+            ${{ env.GOMODCACHE }}
+          key: go-browser-${{ hashFiles('mise.toml', 'apps/api/go.sum') }}-${{ github.run_id }}
+          restore-keys: |
+            go-browser-${{ hashFiles('mise.toml', 'apps/api/go.sum') }}-
+            go-browser-
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install browser test dependencies
+        run: |
+          npm run playwright:install -- --with-deps
+          sudo apt-get install -y nginx
+      - if: matrix.shard == 1 && needs.changes.outputs.ui != 'true'
+        run: npm run typecheck:browser
+      - run: npm run build:web
+      - name: Verify the web UI and staging Worker
+        id: browser
+        run: npm run codecheck:browser -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      - name: Save browser failure traces
+        if: failure() && steps.browser.conclusion == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-test-results-${{ matrix.shard }}
+          path: ignored/playwright-results/
+          if-no-files-found: ignore
+          retention-days: 7
+      - if: always() && env.SAVE_CACHE == 'true' && matrix.shard == 1
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ env.GOCACHE }}
+            ${{ env.GOMODCACHE }}
+          key: go-browser-${{ hashFiles('mise.toml', 'apps/api/go.sum') }}-${{ github.run_id }}
+
+  codecheck:
+    needs: [changes, common, web, api, ui, browser]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every selected part to pass
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          node --input-type=module <<'JS'
+          const needs = JSON.parse(process.env.NEEDS)
+          const plan = needs.changes?.outputs ?? {}
+          for (const part of ['web', 'api', 'ui', 'browser', 'worker']) {
+            if (plan[part] !== 'true' && plan[part] !== 'false') {
+              console.error(`Missing or invalid Codecheck plan output: ${part}`)
+              process.exit(1)
+            }
+          }
+          const selected = {
+            changes: true,
+            common: true,
+            web: plan.web === 'true' || plan.worker === 'true',
+            api: plan.api === 'true',
+            ui: plan.ui === 'true',
+            browser: plan.browser === 'true'
+          }
+          let passed = true
+          for (const [job, run] of Object.entries(selected)) {
+            const expected = run ? 'success' : 'skipped'
+            const result = needs[job]?.result
+            console.log(`${job}: ${result}, expected ${expected}`)
+            if (result !== expected) passed = false
+          }
+          process.exit(passed ? 0 : 1)
+          JS

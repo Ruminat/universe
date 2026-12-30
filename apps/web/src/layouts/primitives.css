@@ -1,0 +1,124 @@
+/* ——— Общие примитивы для виджетов ——— */
+
+/* Строка-пояснение под заголовком блока */
+.meta {
+  margin: 4px 0 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Сноска в конце блока */
+.footnote {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Чип фильтра: активный — цветом блока (--tok из Fold) или своим --chip */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    color: var(--text);
+  }
+}
+
+.chip[aria-pressed='true'] {
+  color: var(--chip, var(--tok));
+  border-color: color-mix(in srgb, var(--chip, var(--tok)) 50%, transparent);
+  background: color-mix(in srgb, var(--chip, var(--tok)) 10%, transparent);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+@media (pointer: coarse) {
+  .chip {
+    min-height: 32px;
+  }
+}
+
+/* Поле ввода в виджетах. На касании 16px — иначе iOS увеличивает страницу при фокусе */
+.input {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.input:focus {
+  outline: 1px solid var(--focus);
+  border-color: var(--focus);
+}
+
+@media (pointer: coarse) {
+  .input {
+    min-height: 34px;
+    font-size: 16px;
+  }
+}
+
+/* Бирка: статус, срок, категория. Цвет — --tag; .tag-line — рамкой вместо заливки */
+.tag {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 3px;
+  color: var(--tag, var(--muted));
+  background: color-mix(in srgb, var(--tag, var(--muted)) 14%, transparent);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.tag-line {
+  border: 1px solid
+    color-mix(in srgb, var(--tag, var(--muted)) 50%, transparent);
+  background: none;
+  line-height: 16px;
+}
+
+.tag[data-tone='teal'] {
+  --tag: var(--tok-teal);
+}
+.tag[data-tone='yellow'] {
+  --tag: var(--tok-yellow);
+}
+.tag[data-tone='orange'] {
+  --tag: var(--tok-orange);
+}
+.tag[data-tone='red'] {
+  --tag: var(--tok-red);
+}
+
+/* Обратный отсчёт (data-countdown): срок далеко / скоро / прошёл */
+.tag[data-countdown] {
+  --tag: var(--tok-teal);
+}
+.tag[data-countdown][data-state='soon'] {
+  --tag: var(--tok-orange);
+}
+.tag[data-countdown][data-state='over'] {
+  --tag: var(--tok-red);
+}
+.tag[data-countdown]:empty {
+  display: none;
+}

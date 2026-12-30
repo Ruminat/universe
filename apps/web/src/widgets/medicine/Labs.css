@@ -1,0 +1,222 @@
+:where(.widget-labs) .controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin: 4px 0 12px;
+}
+
+:where(.widget-labs) .count {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--tok-number);
+  margin-left: 2px;
+}
+
+:where(.widget-labs) .search {
+  flex: 1 1 160px;
+  min-width: 140px;
+}
+
+:where(.widget-labs) .thead,
+:where(.widget-labs) .row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.3fr) repeat(3, 64px) minmax(
+      170px,
+      1.2fr
+    );
+  gap: 10px;
+  align-items: center;
+}
+
+:where(.widget-labs) .thead {
+  padding: 0 0 6px;
+  font-size: 12px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+
+:where(.widget-labs) .th-date {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  cursor: help;
+}
+
+:where(.widget-labs) .group-title {
+  margin: 12px 0 2px;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--tok-blue);
+}
+
+:where(.widget-labs) .row {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+:where(.widget-labs) .name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  min-width: 0;
+}
+:where(.widget-labs) .unit {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+:where(.widget-labs) .note {
+  flex-basis: 100%;
+  color: var(--tok-green);
+  font-size: 12px;
+}
+
+:where(.widget-labs) .val {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+:where(.widget-labs) .val[data-state='none'] {
+  color: var(--muted);
+}
+:where(.widget-labs) .val[data-state='high'],
+:where(.widget-labs) .val[data-state='low'] {
+  color: var(--tok-orange);
+  font-weight: 600;
+}
+:where(.widget-labs) .val[data-state='high']::after {
+  content: '↑';
+  margin-left: 1px;
+  font-size: 11px;
+}
+:where(.widget-labs) .val[data-state='low']::after {
+  content: '↓';
+  margin-left: 1px;
+  font-size: 11px;
+}
+
+:where(.widget-labs) .text-result {
+  grid-column: 2 / -1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+
+:where(.widget-labs) .range {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+}
+
+:where(.widget-labs) .bar {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--hover);
+}
+
+:where(.widget-labs) .bar-ok {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--tok-green) 55%, transparent);
+}
+
+:where(.widget-labs) .bar-mark {
+  position: absolute;
+  top: -4px;
+  width: 3px;
+  height: 14px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--bright);
+}
+
+:where(.widget-labs) .bar[data-state='high'] .bar-mark,
+:where(.widget-labs) .bar[data-state='low'] .bar-mark {
+  background: var(--tok-orange);
+}
+
+:where(.widget-labs) .bar-none {
+  height: 1px;
+  background: var(--border);
+}
+
+:where(.widget-labs) .ref {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  min-width: 72px;
+  text-align: right;
+}
+
+:where(.widget-labs) .trend {
+  margin-left: 6px;
+  color: var(--muted);
+}
+
+:where(.widget-labs) .empty {
+  margin: 14px 0 0;
+  color: var(--muted);
+}
+
+:where(.widget-labs) .other {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+:where(.widget-labs) .other li {
+  padding: 3px 0;
+}
+:where(.widget-labs) .o-name {
+  color: var(--bright);
+}
+:where(.widget-labs) .o-date {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+@media (max-width: 600px) {
+  :where(.widget-labs) .thead {
+    display: none;
+  }
+  :where(.widget-labs) .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 16px;
+  }
+  :where(.widget-labs) .name,
+  :where(.widget-labs) .range,
+  :where(.widget-labs) .text-result {
+    flex: 1 0 100%;
+  }
+  :where(.widget-labs) .val {
+    text-align: left;
+    white-space: nowrap;
+  }
+  /* Пустые даты на телефоне не показываем: остальные значения встают подряд */
+  :where(.widget-labs) .val[data-state='none'] {
+    display: none;
+  }
+  :where(.widget-labs) .val::before {
+    content: attr(data-label) ' ';
+    color: var(--muted);
+    font-size: 11px;
+  }
+}
+
+:where(.widget-labs) fieldset.chips {
+  padding: 0;
+  border: 0;
+  margin-inline: 0;
+  min-width: 0;
+}

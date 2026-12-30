@@ -1,0 +1,77 @@
+---
+import SiteNav from './SiteNav.astro'
+import SettingsDrawer from '../components/SettingsDrawer.astro'
+import './theme.css'
+import './palette.css'
+import '../../../api/login/account.css'
+import '@fontsource/fira-sans/400.css'
+import '@fontsource/fira-sans/500.css'
+import '@fontsource/fira-sans/600.css'
+import './base.css'
+import './primitives.css'
+import './nav.css'
+import './sync-status.css'
+import './toast.css'
+// Шрифты первого экрана грузятся сразу, вместе со стилями, а не когда браузер дочитает CSS
+import cyr400 from '@fontsource/fira-sans/files/fira-sans-cyrillic-400-normal.woff2?url'
+import lat400 from '@fontsource/fira-sans/files/fira-sans-latin-400-normal.woff2?url'
+import cyr500 from '@fontsource/fira-sans/files/fira-sans-cyrillic-500-normal.woff2?url'
+const fonts = [cyr400, lat400, cyr500]
+
+interface Props {
+  title: string
+}
+
+const { title } = Astro.props
+---
+
+<!doctype html>
+<html lang='ru'>
+  <head>
+    <meta charset='utf-8' />
+    <meta
+      name='viewport'
+      content='width=device-width, initial-scale=1, viewport-fit=cover'
+    />
+    <!-- Сайт личный: не индексировать -->
+    <meta name='robots' content='noindex, nofollow, noarchive' />
+    <meta name='theme-color' content='#1b1917' />
+    <link rel='icon' type='image/png' sizes='16x16' href='/favicon-16.png' />
+    <link rel='icon' type='image/png' sizes='32x32' href='/favicon-32.png' />
+    <!-- Текущий nginx проверяет сессию при запросе манифеста. -->
+    <link
+      rel='manifest'
+      href='/manifest.webmanifest'
+      crossorigin='use-credentials'
+    />
+    <link rel='apple-touch-icon' href='/icons/apple-touch-icon.png' />
+    <title>{title}</title>
+    {fonts.map((href) => (
+      <link rel='preload' as='font' type='font/woff2' href={href} crossorigin />
+    ))}
+  </head>
+  <body data-surface='pending'>
+    <div class='session-pending-screen' data-session-pending role='status'>
+      <span class='session-loader'>
+        <span class='session-loader-label'>Проверяем сессию</span>
+      </span>
+    </div>
+    <main class='universe-account' data-account-view hidden></main>
+    <SiteNav />
+    <SettingsDrawer />
+
+    <header class='top'>
+      <h1 class='brand'>{title}</h1>
+    </header>
+
+    <main class='page'>
+      <slot />
+    </main>
+
+    <script>
+      import { initFoldSync } from './fold-sync'
+
+      initFoldSync()
+    </script>
+  </body>
+</html>

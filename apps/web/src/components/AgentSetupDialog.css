@@ -1,0 +1,192 @@
+.agent-setup-dialog {
+  box-sizing: border-box;
+  width: min(36rem, calc(100% - 24px));
+  max-block-size: calc(100dvh - 24px);
+  padding: 20px;
+  border: 1px solid var(--popover-border);
+  border-radius: 14px;
+  background: var(--popover);
+  color: var(--text);
+  overflow: auto;
+}
+
+.agent-setup-dialog::backdrop {
+  background: var(--overlay);
+}
+
+.agent-setup-body {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.agent-setup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.agent-setup-head h2 {
+  margin: 0;
+  color: var(--bright);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.agent-setup-close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background var(--t-fast),
+    color var(--t-fast);
+}
+
+.agent-setup-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+.agent-setup-lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.agent-setup-tabs {
+  --chip: var(--tok-orange);
+  gap: 6px;
+}
+
+.agent-setup-tabs .chip {
+  padding: 4px 12px;
+  font-size: 14px;
+}
+
+.agent-setup-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.agent-setup-steps li::marker {
+  color: var(--tok-orange);
+  font-variant-numeric: tabular-nums;
+}
+
+.agent-setup-prompt {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.agent-setup-prompt-head {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.agent-setup-prompt pre {
+  margin: 0;
+  padding: 12px;
+  overflow-x: auto;
+  color: var(--bright);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.agent-setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.agent-setup-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 1px solid var(--popover-border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  transition:
+    background var(--t-fast),
+    border-color var(--t-fast),
+    color var(--t-fast);
+}
+
+.agent-setup-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.agent-setup-primary {
+  border-color: var(--tok-orange);
+  background: var(--tok-orange);
+  color: var(--panel);
+}
+
+@media (hover: hover) {
+  .agent-setup-close:hover {
+    background: var(--hover);
+    color: var(--bright);
+  }
+
+  .agent-setup-btn:hover {
+    background: var(--hover);
+    color: var(--bright);
+  }
+
+  .agent-setup-primary:hover {
+    border-color: var(--accent-pressed);
+    background: var(--accent-pressed);
+    color: var(--panel);
+  }
+}
+
+@media (pointer: coarse) {
+  .agent-setup-close {
+    width: 36px;
+    height: 36px;
+  }
+
+  .agent-setup-btn {
+    min-height: 36px;
+    padding: 8px 14px;
+  }
+}

@@ -1,0 +1,6 @@
+ingress:
+  - hostname: universe-origin-staging.shrek-labs.ru
+    service: http://127.0.0.1:18091
+    originRequest:
+      httpHostHeader: universe-origin-staging.shrek-labs.ru
+  - service: http_status:404

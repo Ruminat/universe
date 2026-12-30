@@ -1,0 +1,240 @@
+/* Навигация: иконки с подсказками */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding-top: env(safe-area-inset-top);
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-inner {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 6px 18px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-logo {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 6px;
+  border-radius: 6px;
+}
+
+.nav-logo img {
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+@media (hover: hover) {
+  .nav-logo:hover {
+    background: var(--hover);
+    text-decoration: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .nav-logo {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+.nav-link {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+
+.nav-pages,
+.nav-page-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-pages {
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.nav-page-group {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.nav-pages[data-grouped]
+  .nav-page-group[data-multiple]
+  ~ .nav-page-group[data-multiple] {
+  margin-inline-start: 4px;
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--border);
+}
+
+.nav-ai-setup {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.nav-settings {
+  margin-left: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.nav .search-open {
+  margin-left: 0;
+}
+
+.nav-link svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.nav-label {
+  display: none;
+}
+
+/* Телефон: подсказок по наведению нет — подписи под иконками */
+@media (hover: none) {
+  .nav-logo {
+    padding-bottom: 16px;
+  }
+  .nav-link {
+    width: auto;
+    min-width: 60px;
+    height: 44px;
+    padding: 0 6px;
+    align-content: center;
+    gap: 2px;
+  }
+  .nav-link svg {
+    width: 20px;
+    height: 20px;
+  }
+  .nav-label {
+    display: block;
+    font-size: 11px;
+    line-height: 14px;
+  }
+  .nav-link::after {
+    display: none;
+  }
+  .nav-link[aria-current='page']::before {
+    bottom: -6px;
+    left: 14px;
+    right: 14px;
+  }
+}
+
+@media (hover: hover) {
+  .nav-link:hover {
+    color: var(--bright);
+    background: var(--hover);
+    text-decoration: none;
+  }
+}
+
+.nav-link[aria-current='page'] {
+  color: var(--bright);
+}
+
+.nav-link[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: -7px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--focus);
+}
+
+/* Подсказка как у VS Code: тёмная плашка с рамкой */
+.nav-link::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translate(-50%, -2px);
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--popover);
+  border: 1px solid var(--popover-border);
+  color: var(--text);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity var(--t-fast) ease,
+    transform var(--t-fast) ease;
+}
+
+@media (hover: hover) {
+  .nav-link:hover::after,
+  .nav-link:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (max-width: 767px) {
+  .nav-inner {
+    padding-inline: max(12px, env(safe-area-inset-left))
+      max(12px, env(safe-area-inset-right));
+    gap: 6px;
+  }
+  .nav-pages {
+    display: none;
+  }
+  .nav-logo {
+    min-height: 44px;
+    padding-block: 0;
+  }
+  .nav .search-open,
+  .nav .nav-ai-setup,
+  .nav .nav-settings {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    padding: 0;
+    gap: 0;
+  }
+  .nav .nav-ai-setup .nav-label,
+  .nav .nav-ai-setup::after,
+  .nav .nav-settings .nav-label,
+  .nav .nav-settings::after,
+  .nav .search-open .nav-label,
+  .nav .search-open::after {
+    display: none;
+  }
+  .nav .search-open svg {
+    width: 22px;
+    height: 22px;
+  }
+}

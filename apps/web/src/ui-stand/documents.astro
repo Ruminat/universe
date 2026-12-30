@@ -1,0 +1,77 @@
+---
+import '../layouts/theme.css'
+import '../layouts/palette.css'
+import '@fontsource/fira-sans/400.css'
+import '@fontsource/fira-sans/500.css'
+import '@fontsource/fira-sans/600.css'
+import '../layouts/base.css'
+import '../layouts/primitives.css'
+---
+
+<!doctype html>
+<html lang='ru'>
+  <head>
+    <meta charset='utf-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1' />
+    <meta name='robots' content='noindex, nofollow, noarchive' />
+    <title>Документы</title>
+  </head>
+  <body>
+    <main id='documents-stand' class='page'></main>
+    <script>
+      import { createElement } from 'react'
+      import { createRoot } from 'react-dom/client'
+      import { setOpen } from '../layouts/fold-dom'
+      import type { DocumentContent } from '../lib/document-tree'
+      import SpacePage, { type SpacePageData } from '../views/SpacePage'
+      import Files from '../widgets/Files'
+
+      function file(path: string, date: string, gist: string): DocumentContent {
+        return {
+          manifest: { path, modified: date, size: 1000 },
+          metadata: { date, gist },
+          link: { path, url: 'https://example.test/document' },
+          canonicalKey: path,
+          signatures: []
+        }
+      }
+
+      const documents = [
+        file(
+          'Личные документы/Архив/Папка с длинным названием/Проездной документ с длинным названием.pdf',
+          '2025-11-13',
+          'Описание документа полностью помещается на узком экране'
+        ),
+        file(
+          'Банковские документы/Выписка.csv',
+          '2025-11-17',
+          'Банковская выписка'
+        )
+      ]
+      const page: SpacePageData = {
+        id: 'general',
+        title: 'Общее',
+        content:
+          '## Документы\n\n- [Заявление](https://example.test/form)\n\n### Инструкции\n\n- [Руководство](https://example.test/guide)',
+        sortOrder: 0,
+        revision: 1,
+        updatedAt: 0
+      }
+
+      const container = document.getElementById('documents-stand')
+      if (container) {
+        container.addEventListener('click', ({ target }) => {
+          if (!(target instanceof Element)) return
+          const fold = target
+            .closest('.fold-head')
+            ?.closest<HTMLElement>('[data-fold]')
+          if (fold) setOpen(fold, fold.dataset.open !== 'true')
+        })
+        const element = new URL(location.href).searchParams.has('markdown')
+          ? createElement(SpacePage, { page })
+          : createElement(Files, { documents })
+        createRoot(container).render(element)
+      }
+    </script>
+  </body>
+</html>

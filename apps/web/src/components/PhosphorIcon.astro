@@ -1,0 +1,11 @@
+---
+interface Props {
+  svg: string
+}
+
+const { svg } = Astro.props
+---
+
+<Fragment
+  set:html={svg.replace('<svg', '<svg aria-hidden="true" focusable="false"')}
+/>

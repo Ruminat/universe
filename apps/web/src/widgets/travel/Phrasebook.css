@@ -1,0 +1,117 @@
+.phrasebook {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.phrasebook p {
+  margin: 0.6em 0;
+}
+.phrase-languages {
+  min-inline-size: 0;
+  margin-bottom: 0.75em;
+}
+.phrasebook .chip {
+  max-inline-size: 100%;
+  white-space: normal;
+}
+.phrasebook .chip bdi {
+  min-inline-size: 0;
+}
+.phrasebook .chip,
+.phrasebook .input {
+  min-height: 44px;
+}
+.phrasebook .input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.phrase-row:not([open]) .phrase-shown-note {
+  display: none;
+}
+.phrase-note {
+  display: block;
+}
+.phrase-category h3 {
+  color: var(--tok-teal);
+  font-size: 1em;
+  margin: 1.1em 0 0.55em;
+}
+.phrase-fields,
+.phrase-headings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr) minmax(0, 1fr);
+  gap: 0.55em;
+  overflow-wrap: anywhere;
+}
+.phrase-headings,
+.phrase-field-label,
+.phrase-note {
+  color: var(--muted);
+  font-size: 0.875em;
+}
+.phrase-headings,
+.phrase-fields {
+  padding: 0.55em 1.1em 0.55em 0;
+}
+.phrase-row {
+  border-top: 1px solid var(--border);
+}
+.phrase-row summary {
+  position: relative;
+  cursor: pointer;
+  list-style: none;
+  min-height: 44px;
+}
+.phrase-row summary::-webkit-details-marker {
+  display: none;
+}
+.phrase-row summary::after {
+  content: '';
+  width: 0.42em;
+  height: 0.42em;
+  border: solid var(--tok-teal);
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+  position: absolute;
+  right: 0;
+  top: 0.65em;
+  color: var(--tok-teal);
+}
+.phrase-row[open] summary::after {
+  transform: rotate(225deg);
+}
+.phrase-row[open] {
+  padding-bottom: 0.45em;
+}
+.phrase-selection-status,
+.phrase-field-label {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.phrase-skeleton {
+  display: grid;
+  gap: 0.65em;
+  padding: 0.6em 0;
+}
+.phrase-skeleton i {
+  height: 1.2em;
+  border-radius: 4px;
+  background: var(--border);
+}
+@container (max-width: 19em) {
+  .phrase-headings {
+    display: none;
+  }
+  .phrase-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .phrase-field-label {
+    display: block;
+    position: static;
+    clip-path: none;
+    width: auto;
+    height: auto;
+  }
+}

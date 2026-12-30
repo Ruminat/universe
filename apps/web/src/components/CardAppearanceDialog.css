@@ -1,0 +1,246 @@
+.card-appearance-dialog {
+  width: min(520px, calc(100vw - 24px));
+  max-height: min(640px, calc(100dvh - 32px));
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--popover-border);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.card-appearance-dialog::backdrop {
+  background: var(--overlay);
+}
+
+.card-appearance-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: min(640px, calc(100dvh - 32px));
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.card-appearance-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card-appearance-heading {
+  min-width: 0;
+}
+
+.card-appearance-heading h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--bright);
+}
+
+.card-appearance-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--tok);
+}
+
+.card-appearance-preview-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.card-appearance-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.card-appearance-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (hover: hover) {
+  .card-appearance-close:hover {
+    background: var(--hover);
+    color: var(--bright);
+  }
+}
+
+.card-appearance-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card-appearance-icons-section {
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.card-appearance-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-appearance-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .card-appearance-link:hover {
+    color: var(--bright);
+  }
+}
+
+.card-appearance-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.card-color-swatch {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--popover);
+  cursor: pointer;
+}
+
+.card-color-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--swatch);
+}
+
+.card-color-swatch[aria-pressed='true'] {
+  border-color: var(--swatch);
+  background: color-mix(in srgb, var(--swatch) 16%, var(--popover));
+}
+
+@media (hover: hover) {
+  .card-color-swatch:hover {
+    border-color: var(--swatch);
+  }
+}
+
+.card-appearance-search {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.card-appearance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+  overflow-y: auto;
+  max-height: 260px;
+  padding: 2px;
+}
+
+.card-icon-option {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--popover);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.card-icon-option svg {
+  width: 22px;
+  height: 22px;
+}
+
+.card-icon-option[aria-pressed='true'] {
+  border-color: var(--tok);
+  background: color-mix(in srgb, var(--tok) 18%, var(--popover));
+  color: var(--tok);
+}
+
+@media (hover: hover) {
+  .card-icon-option:hover {
+    border-color: var(--guide);
+    background: var(--hover);
+    color: var(--tok);
+  }
+}
+
+.card-appearance-empty {
+  margin: 12px 0;
+  text-align: center;
+}
+
+.card-appearance-more {
+  align-self: center;
+}
+
+.card-appearance-error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--danger);
+}
+
+.card-appearance-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.card-appearance-foot-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+@media (pointer: coarse) {
+  .card-appearance-close {
+    width: 40px;
+    height: 40px;
+  }
+  .card-color-swatch {
+    width: 40px;
+    height: 40px;
+  }
+  .card-appearance-link {
+    min-height: 32px;
+    padding: 0 4px;
+  }
+  .card-appearance-search {
+    font-size: 16px;
+  }
+}

@@ -1,0 +1,90 @@
+/* Keep notifications clear of the sticky grading buttons on long cards. */
+body:has(.study-controls) > .toast-host {
+  inset-block: max(8px, env(safe-area-inset-top)) auto;
+}
+
+.study-controls {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin-top: -8px;
+  padding-block: 8px max(4px, env(safe-area-inset-bottom));
+  background: var(--bg);
+}
+
+.flashcards .study-reveal,
+.flashcards [data-rating] {
+  min-height: 50px;
+  padding: 5px 8px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.flashcards .study-reveal {
+  flex-direction: column;
+  gap: 2px;
+}
+
+.study-controls kbd {
+  min-width: 25px;
+  padding: 3px 5px;
+  border: 1px solid color-mix(in srgb, currentColor 36%, transparent);
+  border-radius: 5px;
+  font: inherit;
+  font-size: 12px;
+  text-align: center;
+}
+
+.study-ratings {
+  display: grid;
+  width: min(100%, 38rem);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.flashcards [data-rating] {
+  --rating-color: var(--study-remember);
+  background: var(--study-surface);
+  color: var(--rating-color);
+}
+
+.flashcards [data-rating='again'] {
+  --rating-color: var(--study-again);
+}
+
+.flashcards:has(.flashcard[data-direction='left']) [data-rating='again'],
+.flashcards:has(.flashcard[data-direction='right']) [data-rating='remember'],
+.flashcards [data-rating]:active:enabled,
+.study-controls[data-pending-rating='again'] [data-rating='again'],
+.study-controls[data-pending-rating='remember'] [data-rating='remember'] {
+  border-color: currentColor;
+  background: color-mix(in srgb, var(--rating-color) 16%, var(--study-surface));
+  opacity: 1;
+}
+
+.study-ratings span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.study-ratings small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.study-controls .study-swipe {
+  display: none;
+  margin: 0;
+  line-height: 36px;
+  text-align: center;
+}

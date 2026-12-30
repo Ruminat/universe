@@ -1,0 +1,234 @@
+:where(.widget-kidney) .chart {
+  margin: 4px 0 14px;
+}
+:where(.widget-kidney) .chart-scroll {
+  overflow-x: auto;
+}
+:where(.widget-kidney) .chart svg {
+  width: 100%;
+  min-width: 540px;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+:where(.widget-kidney) .grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+:where(.widget-kidney) .axis {
+  fill: var(--muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+:where(.widget-kidney) .ln {
+  fill: none;
+  stroke-width: 1.5;
+}
+:where(.widget-kidney) .ln-kidney {
+  stroke: var(--tok-orange);
+  stroke-dasharray: 4 3;
+}
+:where(.widget-kidney) .ln-adrenal {
+  stroke: var(--tok-yellow);
+  opacity: 0.6;
+}
+
+:where(.widget-kidney) .pt {
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+:where(.widget-kidney) .pt-adrenal {
+  fill: var(--tok-yellow);
+}
+:where(.widget-kidney) .pt-missing {
+  fill: var(--panel);
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 2;
+}
+:where(.widget-kidney) .kp:focus,
+:where(.widget-kidney) .chart g:focus,
+:where(.widget-kidney) .chart circle:focus {
+  outline: none;
+}
+:where(.widget-kidney) .kp:focus .pt {
+  r: 7;
+}
+@media (hover: hover) {
+  :where(.widget-kidney) .kp:hover .pt {
+    r: 7;
+  }
+}
+
+:where(.widget-kidney) .bos {
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+:where(.widget-kidney) circle.tone-red {
+  fill: var(--tok-red);
+}
+:where(.widget-kidney) circle.tone-orange {
+  fill: var(--tok-orange);
+}
+:where(.widget-kidney) circle.tone-yellow {
+  fill: var(--tok-yellow);
+}
+:where(.widget-kidney) text.tone-red {
+  fill: var(--tok-red);
+}
+:where(.widget-kidney) text.tone-orange {
+  fill: var(--tok-orange);
+}
+:where(.widget-kidney) text.tone-yellow {
+  fill: var(--tok-yellow);
+}
+:where(.widget-kidney) text.tone-muted {
+  fill: var(--muted);
+}
+
+:where(.widget-kidney) .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+:where(.widget-kidney) .legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+:where(.widget-kidney) .sw {
+  display: inline-block;
+  width: 14px;
+  height: 0;
+  border-top: 2px solid;
+}
+:where(.widget-kidney) .sw-kidney {
+  border-color: var(--tok-orange);
+  border-top-style: dashed;
+}
+:where(.widget-kidney) .sw-adrenal {
+  border-color: var(--tok-yellow);
+}
+:where(.widget-kidney) .sw-missing {
+  width: 9px;
+  height: 9px;
+  border: 1.5px dashed var(--muted);
+  border-radius: 50%;
+}
+
+:where(.widget-kidney) .studies {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 8px;
+}
+
+:where(.widget-kidney) .study {
+  display: grid;
+  grid-template-columns: 96px 1fr 104px 104px;
+  grid-template-areas:
+    'date what size badge'
+    '.    note note note';
+  gap: 2px 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+  align-items: baseline;
+}
+
+:where(.widget-kidney) .s-date {
+  grid-area: date;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--tok-number);
+}
+:where(.widget-kidney) .s-what {
+  grid-area: what;
+  display: flex;
+  flex-direction: column;
+}
+:where(.widget-kidney) .s-kind {
+  color: var(--bright);
+}
+:where(.widget-kidney) .s-place {
+  color: var(--muted);
+  font-size: 13px;
+}
+:where(.widget-kidney) .s-size {
+  grid-area: size;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+:where(.widget-kidney) .study > :nth-child(4) {
+  grid-area: badge;
+}
+:where(.widget-kidney) .s-note {
+  grid-area: note;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+:where(.widget-kidney) .sections {
+  display: flex;
+  flex-direction: column;
+}
+
+:where(.widget-kidney) .dx {
+  margin: 4px 0 6px;
+  color: var(--bright);
+}
+
+:where(.widget-kidney) .plan {
+  margin: 0 0 10px;
+  padding-left: 18px;
+}
+:where(.widget-kidney) .plan li {
+  padding: 2px 0;
+}
+:where(.widget-kidney) .plan li::marker {
+  color: var(--muted);
+}
+
+:where(.widget-kidney) .bosniak {
+  margin: 4px 0 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+:where(.widget-kidney) .bosniak div {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 10px;
+  align-items: baseline;
+}
+:where(.widget-kidney) .bosniak dt {
+  margin: 0;
+}
+:where(.widget-kidney) .bosniak dd {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  :where(.widget-kidney) .study {
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      'date badge'
+      'what what'
+      'size size'
+      'note note';
+  }
+  :where(.widget-kidney) .study > :nth-child(4) {
+    justify-self: end;
+  }
+}
+
+:where(.widget-kidney) .studies,
+:where(.widget-kidney) .studies tbody {
+  display: block;
+}

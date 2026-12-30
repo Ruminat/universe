@@ -1,0 +1,48 @@
+---
+import '../layouts/theme.css'
+import '../layouts/palette.css'
+import '@fontsource/fira-sans/400.css'
+import '@fontsource/fira-sans/500.css'
+import '@fontsource/fira-sans/600.css'
+import '../layouts/base.css'
+import '../layouts/primitives.css'
+---
+
+<!doctype html>
+<html lang='ru'>
+  <head>
+    <meta charset='utf-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1' />
+    <meta name='robots' content='noindex, nofollow, noarchive' />
+    <title>Billing Address</title>
+  </head>
+  <body>
+    <main id='billing-stand' class='page'></main>
+    <script>
+      import { createElement } from 'react'
+      import { createRoot } from 'react-dom/client'
+      import { setOpen } from '../layouts/fold-dom'
+      import type { BillingContent } from '../lib/content-types'
+      import Billing from '../widgets/Billing'
+
+      const data: BillingContent = {
+        summary: 'Example City',
+        fields: [
+          { label: 'Address line 1', value: '42 Example Avenue, Unit 105' }
+        ]
+      }
+
+      const container = document.getElementById('billing-stand')
+      if (container) {
+        container.addEventListener('click', ({ target }) => {
+          if (!(target instanceof Element)) return
+          const fold = target
+            .closest('.fold-head')
+            ?.closest<HTMLElement>('[data-fold]')
+          if (fold) setOpen(fold, fold.dataset.open !== 'true')
+        })
+        createRoot(container).render(createElement(Billing, { data }))
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,114 @@
+---
+import PhosphorIcon from '../components/PhosphorIcon.astro'
+import PlusIcon from '@phosphor-icons/core/regular/plus.svg?raw'
+import SettingsIcon from '@phosphor-icons/core/regular/gear.svg?raw'
+import Search from '../components/Search.astro'
+import MobileNav from '../components/MobileNav.astro'
+import { pages } from '../lib/navigation-pages'
+import { Image } from 'astro:assets'
+import logo from '../assets/logo-universe.png'
+---
+
+<nav class='nav' aria-label='Страницы'>
+  <div class='nav-inner'>
+    <MobileNav />
+    <a href='/' class='nav-logo' aria-label='База — на главную'>
+      <Image
+        src={logo}
+        width={24}
+        height={24}
+        densities={[1, 2, 3]}
+        format='png'
+        alt=''
+        loading='eager'
+      />
+    </a>
+    <div class='status-control'>
+      <button
+        type='button'
+        class='status-sync'
+        data-sync='saving'
+        aria-label='Синхронизация'
+        aria-describedby='sync-tip'
+        aria-expanded='false'
+        aria-controls='sync-tip'
+      >
+        <span class='status-dot' aria-hidden='true'></span>
+      </button>
+      <div class='status-tip' id='sync-tip' role='tooltip' hidden>
+        <span class='status-text'>Загружаю состояние</span>
+      </div>
+    </div>
+    <span class='status-announcement' role='status' aria-live='polite'></span>
+    <div class='nav-pages' data-section-links></div>
+    <button
+      type='button'
+      class='nav-link nav-ai-setup'
+      aria-label='Настроить страницы через ИИ'
+      aria-haspopup='dialog'
+      data-ai-setup-open
+      data-tip='Настроить страницы через ИИ'
+    >
+      <PhosphorIcon svg={PlusIcon} />
+      <span class='nav-label' aria-hidden='true'>
+        ИИ
+      </span>
+    </button>
+    <button
+      type='button'
+      class='nav-link nav-settings'
+      aria-label='Настройки'
+      aria-haspopup='dialog'
+      aria-controls='settings-drawer'
+      aria-expanded='false'
+      data-settings-open
+      data-tip='Настройки'
+    >
+      <PhosphorIcon svg={SettingsIcon} />
+      <span class='nav-label' aria-hidden='true'>
+        Настройки
+      </span>
+    </button>
+    <Search pages={pages} />
+  </div>
+</nav>
+
+<script>
+  const controls = document.querySelectorAll<HTMLElement>('.status-control')
+  for (const control of controls) {
+    const button = control.querySelector('button')!
+    const tip = control.querySelector<HTMLElement>('.status-tip')!
+    let pinned = false
+    const show = (open: boolean) => {
+      tip.hidden = !open
+      button.setAttribute('aria-expanded', String(open))
+    }
+    const close = () => {
+      pinned = false
+      show(false)
+    }
+    control.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse') show(true)
+    })
+    control.addEventListener('pointerleave', () => {
+      if (!pinned && !control.contains(document.activeElement)) show(false)
+    })
+    control.addEventListener('focusin', () => show(true))
+    control.addEventListener('focusout', (event) => {
+      if (!control.contains(event.relatedTarget as Node | null)) close()
+    })
+    button.addEventListener('click', () => {
+      pinned = !pinned
+      show(pinned)
+    })
+    document.addEventListener('pointerdown', (event) => {
+      if (!control.contains(event.target as Node)) close()
+    })
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !tip.hidden) {
+        if (tip.contains(document.activeElement)) button.focus()
+        close()
+      }
+    })
+  }
+</script>

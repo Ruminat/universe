@@ -1,0 +1,285 @@
+---
+import '../widgets/secrets/secrets.css'
+import errorIllustration from '../assets/content-error-112.webp'
+import errorIllustration3x from '../assets/content-error-336.webp'
+---
+
+<div
+  data-universe-content
+  data-content-state='loading'
+  data-awaiting-summary
+  data-has-content='false'
+>
+  <div class='content-bootstrap' aria-hidden='true'>
+    <div class='fold fold-l1 content-card-placeholder'>
+      <div class='fold-head'>
+        <i></i>
+        <span>
+          <i></i>
+          <i></i>
+        </span>
+      </div>
+    </div>
+  </div>
+  <span class='content-announcement' role='status' data-content-announcement>
+    Открываем раздел.
+  </span>
+  <div
+    class='content-skeleton'
+    data-content-skeleton
+    inert
+    aria-hidden='true'
+    hidden
+  ></div>
+  <section
+    class='content-feedback'
+    data-content-feedback
+    aria-labelledby='content-feedback-heading'
+    hidden
+  >
+    <img
+      class='feedback-illustration'
+      src={errorIllustration.src}
+      srcset={`${errorIllustration3x.src} 3x`}
+      width='112'
+      height='112'
+      alt=''
+      data-content-illustration
+      hidden
+    />
+    <span class='feedback-icon' aria-hidden='true'></span>
+    <div class='feedback-copy'>
+      <h2 id='content-feedback-heading' data-content-heading></h2>
+      <p data-content-detail></p>
+    </div>
+    <button type='button' class='feedback-action' data-content-retry hidden>
+      Повторить
+    </button>
+    <button
+      type='button'
+      class='feedback-action'
+      data-content-settings
+      data-settings-open
+      aria-haspopup='dialog'
+      aria-controls='settings-drawer'
+      aria-expanded='false'
+      hidden
+    >
+      Настройки аккаунта
+    </button>
+  </section>
+  <div data-content-view aria-busy='true'></div>
+  <noscript>
+    <style is:inline>
+      [data-session-pending],
+      .content-skeleton,
+      .content-announcement,
+      .content-bootstrap {
+        display: none !important;
+      }
+    </style>
+    <p class='meta'>Для открытия раздела нужен JavaScript.</p>
+  </noscript>
+</div>
+
+<script>
+  import { mountContent } from '../views/runtime'
+  mountContent()
+</script>
+
+<style is:global>
+  html:has(body[data-surface='section']) {
+    scrollbar-gutter: stable;
+  }
+
+  .page:has([data-universe-content]) {
+    position: relative;
+  }
+
+  body:has(
+    .page > [data-has-content='false'] > [data-content-feedback]:not([hidden])
+  ) {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    min-block-size: 100dvh;
+  }
+
+  .page:has(
+    > [data-has-content='false'] > [data-content-feedback]:not([hidden])
+  ) {
+    grid-row: 3;
+    inline-size: 100%;
+    justify-content: center;
+    padding-block: 24px max(24px, env(safe-area-inset-bottom));
+  }
+
+  [data-universe-content] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: inherit;
+  }
+
+  /* Кнопка добавления приходит с отложенным модулем личных карточек. */
+  [data-private-vault] {
+    order: 90;
+    --add-card-height: 44px;
+    min-height: var(--add-card-height);
+  }
+
+  [data-content-view],
+  .widget-scope {
+    display: contents;
+  }
+</style>
+
+<style>
+  .content-announcement {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .content-bootstrap {
+    display: none;
+  }
+  [data-awaiting-summary][data-content-state='loading'][data-has-content='false']:has(
+      [data-content-feedback][hidden]
+    )
+    .content-bootstrap {
+    display: contents;
+  }
+  .content-feedback {
+    --feedback-accent: var(--tok-yellow);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel);
+  }
+
+  [data-content-state='login'] .content-feedback {
+    --feedback-accent: var(--tok-orange);
+  }
+
+  [data-has-content='true'] .content-feedback {
+    position: fixed;
+    z-index: 19;
+    inset-inline: 12px;
+    bottom: calc(32px + env(safe-area-inset-bottom));
+    max-width: 520px;
+    margin-inline: auto;
+    padding-block: 10px;
+  }
+
+  .feedback-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 7px;
+    color: var(--feedback-accent);
+    background: color-mix(in srgb, var(--feedback-accent) 12%, var(--panel));
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  .feedback-icon::before {
+    content: '!';
+  }
+
+  [data-content-state='retrying'] .feedback-icon::before {
+    content: '↻';
+  }
+
+  [data-content-state='login'] .feedback-icon::before {
+    content: '→';
+  }
+
+  .feedback-copy h2,
+  .feedback-copy p {
+    margin: 0;
+  }
+
+  .feedback-copy h2 {
+    color: var(--bright);
+    font-size: 16px;
+    line-height: 1.3;
+    font-weight: 500;
+  }
+
+  .feedback-copy p {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .feedback-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: 14px;
+    border: 1px solid color-mix(in srgb, var(--focus) 30%, var(--border));
+    border-radius: 6px;
+    background: var(--list-active);
+    color: var(--bright);
+    font: inherit;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    .feedback-action:hover {
+      border-color: var(--focus);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .content-feedback {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .feedback-action {
+      grid-column: 2;
+      justify-self: start;
+    }
+  }
+  .content-skeleton:not([hidden]) {
+    display: contents;
+  }
+
+  [data-has-content='false'] .content-feedback {
+    align-self: center;
+    inline-size: min(100%, 28rem);
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 12px;
+    padding: 24px 16px;
+    text-align: center;
+  }
+
+  .feedback-illustration {
+    object-fit: contain;
+  }
+
+  .feedback-illustration:not([hidden]) + .feedback-icon {
+    display: none;
+  }
+
+  [data-has-content='false'] .feedback-action {
+    grid-column: 1;
+    justify-self: center;
+  }
+</style>

@@ -1,0 +1,206 @@
+.flashcard-catalog,
+.flashcard-catalog-results {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.flashcard-catalog-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
+  gap: 8px;
+}
+
+.flashcard-catalog-filters label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.flashcard-catalog-filters :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--guide);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--bright);
+  font-size: 16px;
+}
+
+.flashcard-catalog :is(input, select, summary):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.flashcard-catalog-list {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--study-surface);
+  list-style: none;
+}
+
+.flashcard-catalog-list > li + li {
+  border-top: 1px solid var(--border);
+}
+
+.flashcard-catalog-card {
+  --card-accent: var(--study-accent);
+  --tint: color-mix(in srgb, var(--card-accent) 10%, transparent);
+  position: relative;
+}
+
+.flashcard-catalog-card summary {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 10px 42px 10px 16px;
+  border-radius: 8px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.flashcard-catalog-card summary::-webkit-details-marker {
+  display: none;
+}
+
+.flashcard-catalog-card summary::after {
+  position: absolute;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  inset-inline-end: 20px;
+  width: 7px;
+  height: 7px;
+  border-inline-end: 1.5px solid var(--muted);
+  border-block-end: 1.5px solid var(--muted);
+  rotate: 45deg;
+  content: '';
+}
+
+.flashcard-catalog-card[open] summary::after {
+  rotate: 225deg;
+}
+
+.flashcard-catalog-card[open] summary {
+  padding-inline-end: 84px;
+}
+
+@media (hover: hover) {
+  .flashcard-catalog-card summary:hover {
+    background: var(--hover);
+  }
+}
+
+.flashcard-catalog-front {
+  color: var(--bright);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.flashcard-catalog-card:not([open]) .flashcard-catalog-front {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.flashcard-catalog-preview,
+.flashcard-catalog-deck,
+.flashcard-catalog-pronunciation,
+.flashcard-catalog-status {
+  color: var(--muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.flashcard-catalog-preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flashcard-catalog-card[open] .flashcard-catalog-preview {
+  display: none;
+}
+
+.flashcard-catalog-sides,
+.flashcard-catalog-answer,
+.flashcard-catalog-hint {
+  display: grid;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.flashcard-catalog-sides {
+  gap: 12px;
+  padding: 0 16px 16px;
+}
+
+.flashcards .flashcard-catalog-sides .flashcard-delete {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 36px;
+}
+
+.flashcard-catalog-answer {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.flashcard-catalog-sides :is(h3, p) {
+  margin: 0;
+}
+
+.flashcard-catalog-sides h3 {
+  color: var(--card-accent);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.flashcard-catalog-back,
+.flashcard-catalog-hint p {
+  color: var(--bright);
+  white-space: pre-wrap;
+}
+
+.flashcard-catalog-sides .flashcard-examples {
+  justify-self: start;
+}
+
+.flashcard-catalog-sides .flashcard-examples p + p {
+  margin-top: 2px;
+}
+
+.flashcards .flashcard-catalog-more {
+  justify-self: start;
+}
+
+.flashcards .flashcard-catalog-more[aria-disabled='true'] {
+  opacity: 0.63;
+  cursor: wait;
+}
+
+@media (max-width: 600px) {
+  .flashcard-catalog-filters {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+
+  .flashcard-catalog-card:not([open]) summary {
+    padding-inline: 14px 34px;
+  }
+
+  .flashcard-catalog-card:not([open]) summary::after {
+    inset-inline-end: 15px;
+  }
+}

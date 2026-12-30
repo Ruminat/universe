@@ -1,0 +1,126 @@
+:where(.widget-politics) .profile {
+  display: grid;
+  grid-template-columns: 176px 1fr;
+  gap: 24px;
+  align-items: center;
+  padding: 8px 0 18px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+
+:where(.widget-politics) .compass {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+:where(.widget-politics) .grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+:where(.widget-politics) .frame {
+  fill: none;
+  stroke: var(--guide);
+  stroke-width: 1;
+}
+:where(.widget-politics) .axis {
+  stroke: var(--guide);
+  stroke-width: 1;
+}
+:where(.widget-politics) .lbl {
+  fill: var(--muted);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+:where(.widget-politics) .halo {
+  fill: var(--tok-teal);
+  opacity: 0.22;
+}
+:where(.widget-politics) .dot {
+  fill: var(--tok-teal);
+}
+
+:where(.widget-politics) .label {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--bright);
+  letter-spacing: -0.01em;
+}
+
+:where(.widget-politics) .principle {
+  margin: 4px 0 16px;
+  color: var(--tok-green);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+
+:where(.widget-politics) .principle::before {
+  content: '// ';
+}
+
+:where(.widget-politics) .coords {
+  margin: 0;
+  display: flex;
+  gap: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+:where(.widget-politics) .coords div {
+  display: flex;
+  flex-direction: column;
+}
+:where(.widget-politics) .coords dt {
+  color: var(--tok-lightblue);
+  font-size: 13px;
+}
+:where(.widget-politics) .coords dd {
+  margin: 0;
+  color: var(--tok-number);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+:where(.widget-politics) .sections {
+  display: flex;
+  flex-direction: column;
+}
+
+:where(.widget-politics) .items {
+  margin: 2px 0 10px;
+}
+
+:where(.widget-politics) .item {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 16px;
+  padding: 6px 0;
+}
+
+:where(.widget-politics) .item dt {
+  color: var(--muted);
+}
+:where(.widget-politics) .item dd {
+  margin: 0;
+  color: var(--text);
+}
+
+@media (max-width: 600px) {
+  :where(.widget-politics) .profile {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  :where(.widget-politics) .compass {
+    max-width: 200px;
+  }
+  :where(.widget-politics) .item {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 7px 0;
+  }
+  :where(.widget-politics) .item dt {
+    font-size: 14px;
+  }
+}

@@ -1,0 +1,102 @@
+:where(.widget-thirst) .text {
+  margin: 4px 0 12px;
+}
+
+:where(.widget-thirst) .days {
+  position: relative;
+}
+
+:where(.widget-thirst) .axis {
+  position: relative;
+  height: 16px;
+  margin: 0 92px 0 96px;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+:where(.widget-thirst) .axis span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+:where(.widget-thirst) .day {
+  display: grid;
+  grid-template-columns: 86px 1fr 82px;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 0;
+}
+
+:where(.widget-thirst) .d-date {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--tok-number);
+}
+
+:where(.widget-thirst) .strip {
+  position: relative;
+  height: 28px;
+  border-radius: 4px;
+  background: var(--hover);
+}
+
+:where(.widget-thirst) .night {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 0 4px 4px 0;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  border-left: 1px dashed var(--guide);
+}
+
+:where(.widget-thirst) .sip {
+  position: absolute;
+  top: 50%;
+  width: calc(22px * var(--s));
+  height: calc(22px * var(--s));
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tok-teal) 55%, transparent);
+  border: 1px solid var(--tok-teal);
+}
+
+:where(.widget-thirst) .d-total {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  color: var(--bright);
+}
+
+:where(.widget-thirst) .d-night {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+@media (max-width: 600px) {
+  :where(.widget-thirst) .axis {
+    margin: 0;
+  }
+  :where(.widget-thirst) .day {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'date total' 'strip strip';
+    gap: 4px 8px;
+  }
+  :where(.widget-thirst) .d-date {
+    grid-area: date;
+  }
+  :where(.widget-thirst) .strip {
+    grid-area: strip;
+  }
+  :where(.widget-thirst) .d-total {
+    grid-area: total;
+    flex-direction: row;
+    gap: 8px;
+    align-items: baseline;
+  }
+  :where(.widget-thirst) .axis {
+    display: none;
+  }
+}

@@ -1,0 +1,19 @@
+[Unit]
+Description=Isolated loopback nginx for Universe staging
+After=network.target
+
+[Service]
+Type=exec
+RuntimeDirectory=universe-nginx-staging
+ExecStartPre=/usr/sbin/nginx -t -q -c /srv/universe-staging/nginx-instance.conf
+ExecStart=/usr/sbin/nginx -c /srv/universe-staging/nginx-instance.conf -g "daemon off;"
+ExecReload=/bin/kill -HUP $MAINPID
+KillSignal=SIGQUIT
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

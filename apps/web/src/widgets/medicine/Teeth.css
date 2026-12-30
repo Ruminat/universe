@@ -1,0 +1,21 @@
+:where(.widget-teeth) .list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+:where(.widget-teeth) .list li {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 0 12px;
+  padding: 5px 0;
+}
+:where(.widget-teeth) .t-date {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--tok-number);
+  grid-row: span 2;
+}
+:where(.widget-teeth) .t-how {
+  color: var(--muted);
+  font-size: 14px;
+}

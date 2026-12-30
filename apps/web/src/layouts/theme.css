@@ -1,0 +1,10 @@
+:root {
+  color-scheme: dark;
+  --bg: #1b1917;
+  --bright: #f2eee9;
+  --muted: #a39d95;
+  --focus: #cf9f86;
+  --on-accent: #1b1917;
+  --accent-hover: #d9ae97;
+  --font-sans: 'Fira Sans', system-ui, sans-serif;
+}

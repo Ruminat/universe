@@ -1,0 +1,255 @@
+---
+import PhosphorIcon from './PhosphorIcon.astro'
+import SearchIcon from '@phosphor-icons/core/regular/magnifying-glass.svg?raw'
+import XIcon from '@phosphor-icons/core/regular/x.svg?raw'
+
+// Поиск по всем страницам: кнопка в навигации, окно открывается также по «/» и ⌘K / Ctrl+K.
+// Логика индекса — src/lib/search.ts; раскрытие найденного блока — скрипт в Base.astro (#find=…).
+interface Props {
+  pages: readonly { href: string; label: string }[]
+}
+
+const { pages } = Astro.props
+---
+
+<button
+  type='button'
+  class='nav-link search-open'
+  aria-label='Поиск'
+  data-tip='Поиск  /'
+  aria-haspopup='dialog'
+  data-search-open
+>
+  <PhosphorIcon svg={SearchIcon} />
+  <span class='nav-label' aria-hidden='true'>
+    Поиск
+  </span>
+</button>
+
+<dialog
+  class='search'
+  aria-label='Поиск по сайту'
+  data-search
+  data-pages={JSON.stringify(pages)}
+>
+  <div class='search-box'>
+    <PhosphorIcon svg={SearchIcon} />
+    <input
+      type='search'
+      placeholder='Документы, анализы, поездки…'
+      autocomplete='off'
+      spellcheck='false'
+      role='combobox'
+      aria-label='Поиск по содержимому Universe'
+      aria-expanded='false'
+      aria-controls='search-results'
+      aria-autocomplete='list'
+      data-search-input
+    />
+    <kbd class='search-esc'>Esc</kbd>
+    <button
+      type='button'
+      class='search-close'
+      aria-label='Закрыть поиск'
+      data-search-close
+    >
+      <PhosphorIcon svg={XIcon} />
+    </button>
+  </div>
+  <ul
+    id='search-results'
+    class='search-results'
+    role='listbox'
+    aria-label='Результаты'
+    data-search-results
+  ></ul>
+  <p class='search-note' data-search-note aria-live='polite'></p>
+</dialog>
+
+<script>
+  import './search-dialog'
+</script>
+
+<style>
+  /* Остальной вид — от .nav-link (Base.astro); :where — чтобы сброс кнопки не перебивал его */
+  :where(.search-open) {
+    margin-left: auto;
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .search {
+    width: min(640px, calc(100vw - 24px));
+    max-height: min(560px, calc(100dvh - 120px));
+    margin: 72px auto auto;
+    padding: 0;
+    display: none;
+    flex-direction: column;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--popover-border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .search[open] {
+    display: flex;
+  }
+
+  .search::backdrop {
+    background: color-mix(in srgb, var(--bg) 60%, transparent);
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .search-box :global(svg) {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    color: var(--muted);
+  }
+
+  .search-box input {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 0;
+    border: none;
+    outline: none;
+    background: none;
+    color: var(--bright);
+    font: inherit;
+    font-size: 16px; /* меньше 16px — iOS увеличивает страницу при фокусе */
+  }
+
+  .search-box input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .search-esc {
+    padding: 0 5px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    line-height: 18px;
+  }
+
+  .search-results {
+    list-style: none;
+    margin: 0;
+    padding: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+
+  .search-results:empty {
+    display: none;
+  }
+
+  .search-results :global(a) {
+    display: grid;
+    gap: 2px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .search-results :global([aria-selected='true'] a) {
+    background: var(--hover);
+  }
+
+  .search-results :global(mark) {
+    background: none;
+    color: var(--tok-yellow);
+  }
+
+  .search-results :global(.r-title) {
+    color: var(--bright);
+    overflow-wrap: anywhere;
+  }
+
+  .search-results :global(.r-sub) {
+    color: var(--muted);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  .search-results :global(.r-where) {
+    color: var(--tok-teal);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .search-results :global(.r-meta) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .search-results :global(.r-kind) {
+    flex: none;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .search-note {
+    margin: 0;
+    padding: 10px 14px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .search-note:empty {
+    display: none;
+  }
+
+  .search-close {
+    display: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin: -6px -8px -6px 0;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .search-close :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Телефон: Esc нет — вместо подсказки кнопка закрытия */
+  @media (hover: none) {
+    .search-esc {
+      display: none;
+    }
+    .search-close {
+      display: grid;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .search {
+      margin-top: 12px;
+      max-height: calc(100dvh - 24px);
+    }
+  }
+</style>

@@ -1,0 +1,93 @@
+.status-control {
+  position: relative;
+  flex: none;
+  color: var(--muted);
+}
+
+.status-control button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .status-control button {
+    width: 32px;
+    height: 44px;
+  }
+}
+
+.status-tip {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 128px));
+  padding: 8px 10px;
+  border: 1px solid var(--popover-border);
+  border-radius: 4px;
+  background: var(--popover);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.status-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+[data-sync='ok'] .status-dot {
+  background: var(--tok-green);
+}
+
+[data-sync='offline'] .status-dot {
+  background: var(--tok-red);
+}
+
+[data-sync='saving'] .status-dot {
+  background: var(--tok-green);
+  animation: sync-color 2.4s ease-in-out infinite;
+}
+
+@keyframes sync-color {
+  0%,
+  100% {
+    background: var(--tok-green);
+  }
+  50% {
+    background: var(--tok-yellow);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-sync='saving'] .status-dot {
+    animation: none;
+    background: var(--tok-yellow);
+  }
+}
+
+@media (hover: hover) {
+  .status-control button:hover {
+    color: var(--text);
+    background: var(--hover);
+  }
+}

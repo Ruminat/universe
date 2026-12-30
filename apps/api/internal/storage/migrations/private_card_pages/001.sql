@@ -1,0 +1,1 @@
+ALTER TABLE private_cards ADD COLUMN page_id TEXT NOT NULL DEFAULT '';

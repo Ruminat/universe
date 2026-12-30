@@ -1,0 +1,52 @@
+:where(.widget-insurance) .policy {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 4px 0 10px;
+}
+
+:where(.widget-insurance) .p-main {
+  display: flex;
+  flex-direction: column;
+}
+:where(.widget-insurance) .p-company {
+  color: var(--bright);
+  font-weight: 500;
+}
+:where(.widget-insurance) .p-period {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+:where(.widget-insurance) .phones {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+}
+:where(.widget-insurance) .phones li {
+  padding: 2px 0;
+}
+:where(.widget-insurance) .ph-label {
+  color: var(--muted);
+}
+:where(.widget-insurance) .ph {
+  font-variant-numeric: tabular-nums;
+}
+
+:where(.widget-insurance) .covers {
+  margin: 0 0 10px;
+  padding-left: 18px;
+}
+:where(.widget-insurance) .covers li {
+  padding: 2px 0;
+}
+:where(.widget-insurance) .covers li::marker {
+  color: var(--muted);
+}
+
+:where(.widget-insurance) .accident {
+  margin: 0 0 6px;
+  font-size: 14px;
+}

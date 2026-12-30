@@ -1,0 +1,97 @@
+.study-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 24px;
+}
+
+.study-remaining {
+  flex: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.study-cheer {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--study-accent) 14%, transparent);
+  color: var(--study-accent);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.study-cheer[data-milestone='true'] {
+  background: var(--tok-yellow);
+  color: var(--on-accent);
+}
+
+/* Shown only when motion is allowed, removed when its animation ends. */
+.study-remembered {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  margin-inline: auto;
+  border-radius: 50%;
+  background: color-mix(
+    in srgb,
+    var(--study-remember) 18%,
+    var(--study-surface)
+  );
+  color: var(--study-remember);
+  pointer-events: none;
+  animation: study-remembered 650ms ease-out both;
+}
+
+.flashcards .study-remembered svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke-width: 2;
+}
+
+.study-remembered path {
+  stroke-dasharray: 100;
+  animation: study-check 220ms 60ms ease-out backwards;
+}
+
+.study-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.study-progress progress {
+  flex: 1;
+  min-width: 0;
+  height: 4px;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 99px;
+  background: var(--guide);
+  color: var(--study-accent);
+  appearance: none;
+}
+
+.study-progress progress::-webkit-progress-bar {
+  background: var(--guide);
+}
+
+.study-progress progress::-webkit-progress-value {
+  border-radius: 99px;
+  background: var(--study-accent);
+}
+
+.study-progress progress::-moz-progress-bar {
+  border-radius: 99px;
+  background: var(--study-accent);
+}

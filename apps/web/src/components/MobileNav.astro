@@ -1,0 +1,431 @@
+---
+import PhosphorIcon from './PhosphorIcon.astro'
+import MenuIcon from '@phosphor-icons/core/regular/list.svg?raw'
+import XIcon from '@phosphor-icons/core/regular/x.svg?raw'
+---
+
+<button
+  type='button'
+  class='nav-menu'
+  aria-label='Открыть навигацию'
+  aria-haspopup='dialog'
+  aria-expanded='false'
+  aria-controls='nav-drawer'
+  data-nav-open
+>
+  <PhosphorIcon svg={MenuIcon} />
+</button>
+
+<dialog
+  id='nav-drawer'
+  class='nav-drawer'
+  aria-labelledby='nav-drawer-title'
+  data-nav-drawer
+>
+  <div class='nav-drawer-panel'>
+    <header class='nav-drawer-head'>
+      <h2 id='nav-drawer-title'>Навигация</h2>
+      <button
+        type='button'
+        class='nav-close'
+        aria-label='Закрыть навигацию'
+        data-nav-close
+        autofocus
+      >
+        <PhosphorIcon svg={XIcon} />
+      </button>
+    </header>
+    <nav
+      class='nav-drawer-links'
+      aria-label='Разделы сайта'
+      data-section-links
+    ></nav>
+  </div>
+</dialog>
+
+<script>
+  import { rememberSectionScroll } from '../lib/section-navigation'
+
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-open]')!
+  const drawer = document.querySelector<HTMLDialogElement>('[data-nav-drawer]')!
+  const panel = drawer.querySelector<HTMLElement>('.nav-drawer-panel')!
+  const mobile = matchMedia('(max-width: 767px)')
+  const root = document.documentElement
+  let scrollY = 0
+  let transition = 0
+  let leavingPath: string | undefined
+
+  function open() {
+    if (
+      document.body.dataset.surface !== 'section' ||
+      !mobile.matches ||
+      drawer.open ||
+      document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')
+    )
+      return
+    transition++
+    scrollY = window.scrollY
+    rememberSectionScroll()
+    root.style.setProperty('--nav-scroll-top', `${-scrollY}px`)
+    root.classList.add('nav-drawer-open')
+    drawer.showModal()
+    toggle.setAttribute('aria-expanded', 'true')
+  }
+
+  async function close(immediate = false) {
+    if (!drawer.open) return
+    const current = ++transition
+    if (!immediate) {
+      drawer.dataset.closing = ''
+      await Promise.all(
+        panel
+          .getAnimations()
+          .map((animation) => animation.finished.catch(() => {}))
+      )
+    }
+    if (current === transition) drawer.close()
+  }
+
+  toggle.addEventListener('click', open)
+  drawer
+    .querySelector('[data-nav-close]')!
+    .addEventListener('click', () => void close())
+  drawer.addEventListener('click', (event) => {
+    if (event.target === drawer) void close()
+    else if ((event.target as Element).closest('a')) {
+      leavingPath = location.pathname
+      void close(true)
+    }
+  })
+  drawer.addEventListener('cancel', (event) => {
+    event.preventDefault()
+    void close()
+  })
+  drawer.addEventListener('keydown', (event) => {
+    if (event.key !== 'Tab') return
+    const items = Array.from(
+      panel.querySelectorAll<HTMLElement>('button, a[href]:not([hidden])')
+    )
+    const first = items[0]
+    const last = items[items.length - 1]
+    if (!first || !last) return
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault()
+      last.focus()
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault()
+      first.focus()
+    }
+  })
+  drawer.addEventListener('close', () => {
+    transition++
+    delete drawer.dataset.closing
+    toggle.setAttribute('aria-expanded', 'false')
+    root.classList.remove('nav-drawer-open')
+    root.style.removeProperty('--nav-scroll-top')
+    if (!leavingPath || leavingPath === location.pathname) {
+      window.scrollTo(0, scrollY)
+      if (mobile.matches) toggle.focus({ preventScroll: true })
+    }
+    leavingPath = undefined
+  })
+  document.addEventListener('universe:conceal', () => void close(true))
+  mobile.addEventListener('change', () => {
+    gesture = null
+    if (!mobile.matches) void close(true)
+  })
+  window.addEventListener('pagehide', () => {
+    if (drawer.open) {
+      drawer.close()
+      root.classList.remove('nav-drawer-open')
+      root.style.removeProperty('--nav-scroll-top')
+    }
+  })
+
+  let gesture: {
+    id: number
+    x: number
+    y: number
+    time: number
+    closing: boolean
+    dragging: boolean
+  } | null = null
+  const editable =
+    'input, textarea, select, [contenteditable], [role="slider"], [draggable="true"], canvas'
+
+  document.addEventListener(
+    'touchstart',
+    (event) => {
+      gesture = null
+      if (
+        document.body.dataset.surface !== 'section' ||
+        !mobile.matches ||
+        event.touches.length !== 1 ||
+        (event.target as Element).closest(editable)
+      )
+        return
+      if (
+        !drawer.open &&
+        document.querySelector(
+          'dialog[open], [role="dialog"][aria-modal="true"]'
+        )
+      )
+        return
+      const touch = event.touches[0]
+      if (!touch) return
+      if (!drawer.open && touch.clientX > 48) return
+      for (
+        let el = event.target as Element | null;
+        el && el !== document.body;
+        el = el.parentElement
+      ) {
+        if (
+          el.scrollWidth > el.clientWidth &&
+          /auto|scroll/.test(getComputedStyle(el).overflowX)
+        )
+          return
+      }
+      gesture = {
+        id: touch.identifier,
+        x: touch.clientX,
+        y: touch.clientY,
+        time: performance.now(),
+        closing: drawer.open,
+        dragging: false
+      }
+    },
+    { passive: true }
+  )
+
+  document.addEventListener(
+    'touchmove',
+    (event) => {
+      if (!gesture) return
+      const touch = Array.from(event.touches).find(
+        (item) => item.identifier === gesture!.id
+      )
+      if (event.touches.length !== 1 || !touch) {
+        gesture = null
+        return
+      }
+      const dx = (touch.clientX - gesture.x) * (gesture.closing ? -1 : 1)
+      const dy = Math.abs(touch.clientY - gesture.y)
+      if (!gesture.dragging && (dx < -12 || (dy > 12 && dy >= Math.abs(dx)))) {
+        gesture = null
+        return
+      }
+      if (dx > 12 && dx > dy * 1.5) gesture.dragging = true
+      if (gesture.dragging && event.cancelable) event.preventDefault()
+    },
+    { passive: false }
+  )
+
+  document.addEventListener(
+    'touchend',
+    (event) => {
+      const swipe = gesture
+      gesture = null
+      if (!swipe?.dragging) return
+      if (event.cancelable) event.preventDefault()
+      const touch = Array.from(event.changedTouches).find(
+        (item) => item.identifier === swipe.id
+      )
+      if (
+        !touch ||
+        event.touches.length ||
+        performance.now() - swipe.time > 800
+      )
+        return
+      const dx = (touch.clientX - swipe.x) * (swipe.closing ? -1 : 1)
+      if (dx < 64 || dx < Math.abs(touch.clientY - swipe.y) * 1.5) return
+      if (swipe.closing) void close()
+      else open()
+    },
+    { passive: false }
+  )
+  document.addEventListener(
+    'touchcancel',
+    () => {
+      gesture = null
+    },
+    { passive: true }
+  )
+</script>
+
+<style is:global>
+  .nav-menu,
+  .nav-close {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+  }
+  .nav-menu {
+    display: none;
+  }
+  .nav-menu svg,
+  .nav-close svg,
+  .nav-drawer-links svg {
+    flex: none;
+    width: 22px;
+    height: 22px;
+  }
+  .nav-drawer {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    overflow: hidden;
+  }
+  .nav-drawer::backdrop {
+    background: var(--overlay);
+  }
+  .nav-drawer-panel {
+    width: min(320px, calc(100% - 48px));
+    height: 100%;
+    padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom)
+      max(12px, env(safe-area-inset-left));
+    border-right: 1px solid var(--border);
+    background: var(--panel);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .nav-drawer[open] .nav-drawer-panel {
+    animation: nav-slide-in var(--t-fold) var(--fold-ease);
+  }
+  .nav-drawer[data-closing] .nav-drawer-panel {
+    animation-name: nav-slide-out;
+    animation-fill-mode: forwards;
+  }
+  .nav-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0 18px 12px;
+  }
+  .nav-drawer-head h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--bright);
+  }
+  .nav-drawer-links,
+  .nav-drawer-group {
+    display: grid;
+    gap: 6px;
+  }
+  .nav-drawer-empty {
+    margin: 0;
+    padding: 12px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .nav-drawer-group-title {
+    display: none;
+    margin: 0;
+    padding: 6px 12px 0;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .nav-drawer-links[data-grouped]
+    .nav-drawer-group[data-multiple]
+    .nav-drawer-group-title {
+    display: block;
+  }
+  .nav-drawer-links[data-grouped]
+    .nav-drawer-group[data-multiple]
+    ~ .nav-drawer-group[data-multiple] {
+    margin-top: 8px;
+  }
+  .nav-drawer-links a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 64px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .nav-drawer-label {
+    display: block;
+    color: var(--bright);
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .nav-drawer-description {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .nav-drawer-links a[aria-current='page'] {
+    color: var(--focus);
+    background: var(--list-active);
+  }
+  .nav-drawer-links a[aria-current='page'] .nav-drawer-label {
+    color: var(--focus);
+  }
+  @media (hover: hover) {
+    .nav-menu:hover,
+    .nav-close:hover {
+      color: var(--bright);
+      background: var(--hover);
+    }
+    .nav-drawer-links a:hover {
+      background: var(--hover);
+    }
+  }
+  @media (max-width: 767px) {
+    .nav-menu {
+      display: grid;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav-drawer[open] .nav-drawer-panel {
+      animation: none;
+    }
+  }
+  @keyframes nav-slide-in {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+  @keyframes nav-slide-out {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  html.nav-drawer-open {
+    overflow: hidden;
+  }
+  html.nav-drawer-open body {
+    position: fixed;
+    inset-inline: 0;
+    top: var(--nav-scroll-top);
+    overflow: hidden;
+  }
+</style>

@@ -1,0 +1,20 @@
+[Unit]
+Description=Universe MCP staging
+After=network-online.target universe-api-staging.service
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=universe-mcp-staging
+EnvironmentFile=/srv/universe-staging/mcp/service.env
+ExecStart=/srv/universe-staging/mcp/universe-mcp serve -turso -addr 127.0.0.1:18093 -origin https://universe-staging.shrek-labs.ru -universe http://127.0.0.1:18092
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

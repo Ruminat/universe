@@ -1,0 +1,17 @@
+[Unit]
+Description=Cloudflare Tunnel for Universe staging
+After=network-online.target universe-nginx-staging.service
+Wants=network-online.target
+
+[Service]
+User=universe-tunnel
+ExecStart=/srv/universe-staging/connectors/cloudflared --no-autoupdate tunnel --metrics 127.0.0.1:0 run --token-file /srv/universe-staging/secrets/tunnel.token
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

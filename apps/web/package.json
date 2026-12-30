@@ -1,0 +1,44 @@
+{
+  "name": "@universe/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "docs:manifest": "node scripts/docs-manifest.mjs",
+    "icons": "node scripts/icons.mjs",
+    "typecheck": "astro sync && astro check --minimumFailingSeverity warning",
+    "lint": "oxlint --deny-warnings .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource/fira-sans": "^5.3.0",
+    "@noble/hashes": "2.4.0",
+    "@phosphor-icons/core": "2.1.1",
+    "astro": "^5.0.0",
+    "idb": "^8.0.4",
+    "libphonenumber-js": "^1.13.18",
+    "qrcode-generator": "^1.5.2",
+    "react": "^19.3.1",
+    "react-aria-components": "^1.22.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/node": "24.19.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "oxlint": "1.93.0",
+    "oxlint-tsgolint": "7.0.2007",
+    "sharp": "0.34.5",
+    "typescript": "5.9.3",
+    "vitest": "5.1.0"
+  },
+  "engines": {
+    "node": "^24.0.0"
+  }
+}

@@ -1,0 +1,95 @@
+<div id="session" hidden>
+  <nav aria-label="Навигация настроек">
+    <a class="settings-back" href="/">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m10 5-7 7 7 7M3 12h18" />
+      </svg>
+      Вернуться в Universe
+    </a>
+  </nav>
+  <header>
+    <h1>Настройки</h1>
+    <p id="account-email" hidden></p>
+  </header>
+  <section aria-labelledby="session-heading">
+    <h2 id="session-heading">Сеансы</h2>
+    <div class="settings-panel">
+      <button class="settings-row" id="logout" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4m6-13 5 5-5 5m-6-5h11"
+          />
+        </svg>
+        Выйти на этом устройстве
+      </button>
+      <button
+        class="settings-row settings-danger"
+        id="logout-all"
+        type="button"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M12 17H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2M6 20h6"
+          />
+          <rect x="15" y="10" width="6" height="11" rx="1.5" />
+        </svg>
+        Выйти на всех устройствах
+      </button>
+    </div>
+  </section>
+  <section id="admin-settings" aria-labelledby="admin-heading" hidden>
+    <h2 id="admin-heading">Администрирование</h2>
+    <p data-admin-status role="status">Загружаем управление доступом…</p>
+  </section>
+  <section id="app-download" aria-labelledby="app-heading" hidden>
+    <h2 id="app-heading">Приложение</h2>
+    <div class="settings-panel">
+      <a class="settings-row" href="/download/android.apk">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+        </svg>
+        Скачать Android APK
+      </a>
+    </div>
+  </section>
+  <section id="codex-connections" aria-labelledby="codex-heading" hidden>
+    <h2 id="codex-heading" tabindex="-1">Доступ MCP-клиентов</h2>
+    <div class="settings-panel">
+      <p id="codex-status" role="status"></p>
+      <button class="settings-row" id="retry-connections" type="button" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 5v6h-6m6-1a8 8 0 1 0-1 8" />
+        </svg>
+        Повторить загрузку подключений
+      </button>
+      <ul id="codex-grants"></ul>
+      <template id="codex-grant">
+        <li class="grant-row">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="m10 13 4-4m-6 2-2 2a3.5 3.5 0 0 0 5 5l3-3m-4-6 3-3a3.5 3.5 0 0 1 5 5l-2 2"
+            />
+          </svg>
+          <div class="grant-details">
+            <strong></strong>
+            <span class="grant-term"></span>
+          </div>
+          <button type="button" title="Отключить">Отключить</button>
+        </li>
+      </template>
+      <button
+        class="settings-row settings-danger"
+        id="revoke-all-connections"
+        type="button"
+        hidden
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="m3 3 18 18M9 8l-1 1m5-4 1-1a4 4 0 0 1 6 6l-2 2M6 12l-2 2a4 4 0 0 0 6 6l2-2m-2-4 2-2"
+          />
+        </svg>
+        Отключить все подключения MCP
+      </button>
+    </div>
+  </section>
+</div>

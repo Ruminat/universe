@@ -1,0 +1,53 @@
+name: Deploy API Staging
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: universe-api-staging
+  cancel-in-progress: false
+
+jobs:
+  codecheck:
+    if: vars.UNIVERSE_STAGING_DEPLOY_ENABLED == 'true'
+    uses: ./.github/workflows/codecheck.yml
+
+  deploy:
+    needs: codecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: universe-api-staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          npm: 'false'
+      - name: Build staging API for Linux amd64
+        env:
+          CGO_ENABLED: '0'
+          GOOS: linux
+          GOARCH: amd64
+        run: npm run build:api
+      - name: Upload and activate staging binary
+        env:
+          STAGING_SSH_HOST: ${{ vars.STAGING_SSH_HOST }}
+          STAGING_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          STAGING_SSH_KNOWN_HOSTS: ${{ secrets.STAGING_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${STAGING_SSH_HOST:?}" "${STAGING_SSH_KEY:?}" "${STAGING_SSH_KNOWN_HOSTS:?}"
+          [[ "$STAGING_SSH_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
+          ssh_dir="$(mktemp -d)"
+          trap 'rm -rf "$ssh_dir"' EXIT
+          printf '%s\n' "$STAGING_SSH_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$STAGING_SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          ssh_opts=(-i "$ssh_dir/key" -o "UserKnownHostsFile=$ssh_dir/known_hosts"
+                    -o StrictHostKeyChecking=yes -o BatchMode=yes -o IdentitiesOnly=yes)
+          target="universe-staging@$STAGING_SSH_HOST"
+          upload="universe-api.$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT"
+          scp "${ssh_opts[@]}" build/universe-api "$target:/srv/universe-staging/uploads/$upload"
+          ssh "${ssh_opts[@]}" "$target" /usr/local/libexec/install-universe-api-staging "$upload"

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Вход · Universe</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        --bg: #1b1917;
+        --panel: #211f1c;
+        --text: #ddd8d1;
+        --muted: #a39d95;
+        --guide: #46423c;
+        --hover: #2b2825;
+        --focus: #cf9f86;
+        --on-accent: var(--bg);
+        --tok-red: #df8a7c;
+        background: var(--bg);
+        color: var(--text);
+      }
+      body {
+        margin: 0;
+      }
+    </style>
+    <link rel="stylesheet" href="/api/login/account.css" />
+    <script src="/login.js" type="module"></script>
+  </head>
+  <body>
+    <main class="universe-account">
+      {{template "email.html"}}
+      <section id="codex-consent" aria-labelledby="consent-title" hidden>
+        <h2 id="consent-title"></h2>
+        <div id="consent-sort" hidden>
+          <p>
+            <span data-oauth-client>MCP-клиент</span> сможет читать правила
+            именования и поездки, читать и менять карточки документов, события
+            поездок и медицинские записи, просматривать их историю и откатывать
+            изменения.
+          </p>
+          <p>Доступ действует 30 дней.</p>
+        </div>
+        <div id="consent-travel" hidden>
+          <p>
+            <span data-oauth-client>MCP-клиент</span> сможет читать поездки,
+            рейсы, бронирования и другие пункты поездок этого аккаунта.
+          </p>
+          <p>Доступ сохраняется до отключения в настройках Universe.</p>
+        </div>
+        <div id="consent-read" hidden>
+          <p>
+            <span data-oauth-client>MCP-клиент</span> сможет читать и искать
+            документы, платёжные реквизиты, медицинские сведения и приложения,
+            поездки, разговорник, каталог, политические заметки и правила
+            именования этого аккаунта.
+          </p>
+          <p>
+            Доступ только для чтения действует до отключения в настройках
+            Universe.
+          </p>
+        </div>
+        <div id="consent-full" hidden>
+          <p>
+            <span data-oauth-client>MCP-клиент</span> сможет читать и изменять
+            документы, поездки, разговорник, медицинские записи, платёжные
+            реквизиты, каталог, правила именования, политические заметки и
+            пользовательские страницы, а также просматривать историю и
+            откатывать изменения в этих разделах.
+            <span data-oauth-client>MCP-клиент</span> также сможет читать и
+            создавать карточки для запоминания.
+          </p>
+          <p>
+            Доступ сохраняется, пока ты не отключишь его в настройках Universe.
+          </p>
+        </div>
+        <button type="button" id="codex-allow">Разрешить доступ</button>
+        <button type="button" id="codex-deny" class="secondary">Отмена</button>
+      </section>
+      {{template "settings.html"}}
+      <div
+        class="session-pending-screen"
+        id="session-pending"
+        role="status"
+        hidden
+      >
+        <span class="session-loader">
+          <span class="session-loader-label">Проверяем сессию</span>
+        </span>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+      <button type="button" id="retry-session" class="secondary" hidden>
+        Повторить
+      </button>
+    </main>
+  </body>
+</html>

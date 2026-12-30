@@ -1,0 +1,483 @@
+.universe-account {
+  box-sizing: border-box;
+  width: min(100%, 26rem);
+  margin-inline: auto;
+  padding: clamp(48px, 17dvh, 168px) 24px 32px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.universe-account [hidden] {
+  display: none !important;
+}
+.universe-account h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  font-weight: 600;
+}
+.universe-account p {
+  margin: 10px 0 20px;
+  color: var(--muted);
+}
+.universe-account form,
+.universe-account section {
+  margin-top: 24px;
+}
+.login-illustration {
+  display: none;
+  width: min(100%, 9rem);
+  height: auto;
+  margin: 20px auto 0;
+}
+@media (min-height: 461px) {
+  #email-form:not([hidden]) + .login-illustration {
+    display: block;
+  }
+}
+@media (max-height: 460px) {
+  .universe-account:has(
+    > :is(#email-form, #code-form, #invite-required):not([hidden])
+  ) {
+    padding-block: 16px 24px;
+  }
+}
+.universe-account label {
+  display: block;
+  margin-bottom: 6px;
+}
+.universe-account input,
+.universe-account button,
+.universe-account a {
+  box-sizing: border-box;
+  border-radius: 8px;
+  font: inherit;
+  width: 100%;
+}
+.universe-account input {
+  padding: 12px;
+  background: var(--panel);
+  color: inherit;
+  border: 1px solid var(--guide);
+}
+.universe-account input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.universe-account #code-help {
+  margin-top: 4px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.universe-account #code {
+  font-size: 2rem;
+  letter-spacing: 0.28em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  direction: ltr;
+}
+.universe-account #code-form label,
+.universe-account .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.universe-account #invite-required-email {
+  color: var(--text);
+  font-weight: 500;
+}
+.universe-account button,
+.universe-account a {
+  display: block;
+  padding: 12px;
+  margin-top: 12px;
+  border: 0;
+  background: var(--focus);
+  color: var(--on-accent);
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+}
+.universe-account h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 500;
+}
+.universe-account .secondary {
+  background: transparent;
+  border: 1px solid var(--guide);
+  color: inherit;
+}
+.universe-account .google-login {
+  margin-top: 16px;
+}
+.universe-account .google-login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.universe-account .google-login-divider::before,
+.universe-account .google-login-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--guide);
+}
+.universe-account .google-login-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 0;
+}
+.universe-account .google-login-button:hover {
+  background: var(--hover);
+}
+.universe-account .google-login-button svg {
+  flex: none;
+}
+.universe-account button:disabled {
+  cursor: default;
+}
+.universe-account:where(:not(:has(button[aria-busy='true']))) button:disabled {
+  color: var(--muted);
+  background: var(--hover);
+}
+.universe-account :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.universe-account #status {
+  min-height: 1.5em;
+}
+.universe-account #code-form #status {
+  margin-block: 4px;
+}
+.session-pending-screen {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.session-loader {
+  --session-loader-delay: 250ms;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  vertical-align: middle;
+  opacity: 0;
+  animation: session-loader-appear 180ms ease-out var(--session-loader-delay)
+    both;
+}
+.session-loader::before {
+  content: '';
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border: 2px solid var(--guide);
+  border-top-color: var(--focus);
+  border-radius: 50%;
+  animation: session-loader-turn 950ms linear var(--session-loader-delay)
+    infinite;
+}
+.session-loader-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@keyframes session-loader-appear {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes session-loader-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .session-loader {
+    animation-duration: 0s;
+  }
+  .session-loader::before {
+    animation: none;
+  }
+}
+.universe-account:has(#session:not([hidden])) {
+  width: min(100%, 44rem);
+  padding: clamp(20px, 5dvh, 52px) clamp(16px, 4vw, 36px) 40px;
+}
+#session {
+  display: grid;
+  gap: 24px;
+}
+#session svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#session :is(h1, h2)[tabindex='-1']:focus-visible {
+  outline: none;
+}
+.universe-account:has(#session:not([hidden])) #status:empty {
+  margin: 0;
+  min-height: 0;
+}
+#session #status {
+  margin: 8px 0 0;
+}
+#session header p {
+  margin: 4px 0 0;
+}
+#session section,
+#session form,
+#session button,
+#session a {
+  margin: 0;
+}
+#session h2 {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+#session button,
+#session a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  text-align: start;
+}
+#session .settings-back {
+  width: fit-content;
+  min-height: 36px;
+  padding: 2px 0;
+  background: transparent;
+  color: var(--focus);
+  font-size: 0.9375rem;
+}
+.settings-panel {
+  border: 1px solid var(--guide);
+  border-radius: 12px;
+  background: var(--panel);
+}
+#session .settings-row {
+  padding: 13px 16px;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+}
+#session .settings-row:first-child {
+  border-radius: 11px 11px 0 0;
+}
+#session .settings-row:last-child {
+  border-radius: 0 0 11px 11px;
+}
+#session .settings-row:only-child {
+  border-radius: 11px;
+}
+#session .settings-danger {
+  border-top: 1px solid var(--guide);
+  color: var(--tok-red);
+}
+#invite-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  padding: 16px;
+}
+#invite-form label {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+#invite-form input {
+  min-width: 0;
+  background: var(--bg);
+}
+#invite-form button {
+  justify-content: center;
+  font-weight: 500;
+}
+.admin-invitations {
+  display: grid;
+  gap: 16px;
+}
+.admin-invitations h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 500;
+}
+#session [data-admin-status] {
+  margin: 8px 0 0;
+}
+#session [data-admin-status]:empty {
+  margin: 0;
+}
+.admin-feedback {
+  margin-top: 4px;
+  min-height: 1.5em;
+}
+#session .admin-feedback #status {
+  margin: 0;
+}
+#login-allowlist,
+#access-requests-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.access-requests-toolbar {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--guide);
+}
+.access-requests-toolbar input {
+  background: var(--bg);
+}
+#session .access-requests-status {
+  margin: 0;
+}
+#session .access-requests-status:not(:empty) {
+  padding: 14px 16px;
+}
+#session .access-request-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.access-request-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#session .access-request-row .access-request-allow {
+  border-color: var(--focus);
+  color: var(--focus);
+}
+.access-requests-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  border-top: 1px solid var(--guide);
+}
+.access-requests-pager-buttons {
+  display: flex;
+  gap: 8px;
+}
+#session .access-requests-pager button {
+  width: auto;
+  min-height: 36px;
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid var(--guide);
+  color: inherit;
+  font-size: 0.875rem;
+}
+#codex-grants {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#session #codex-status {
+  margin: 0;
+}
+#session #codex-status:not(:empty) {
+  padding: 14px 16px;
+}
+#session .grant-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.grant-row + .grant-row {
+  border-top: 1px solid var(--guide);
+}
+.grant-row svg {
+  color: var(--muted);
+}
+.grant-details {
+  display: grid;
+  gap: 2px;
+}
+.grant-details strong {
+  font-weight: 500;
+}
+.grant-term {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+#session .grant-row button {
+  width: auto;
+  background: transparent;
+  border: 1px solid var(--guide);
+  color: inherit;
+  font-size: 0.875rem;
+  padding: 6px 12px;
+}
+#session .login-access-row {
+  grid-template-columns: minmax(0, 1fr) max-content;
+}
+#session .login-access-row button {
+  white-space: nowrap;
+}
+#session:where(:not(:has(button[aria-busy='true']))) button:disabled {
+  color: var(--muted);
+  opacity: 0.65;
+}
+#session button[aria-busy='true'] {
+  opacity: 0.65;
+}
+@media (hover: hover) {
+  #session .settings-row:hover,
+  #session .grant-row button:hover:enabled,
+  #session .access-requests-pager button:hover:enabled {
+    background: var(--hover);
+  }
+  #session .settings-back:hover {
+    text-decoration: underline;
+  }
+}
+@media (max-width: 30rem) {
+  #invite-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #invite-form button {
+    justify-self: start;
+    width: auto;
+  }
+}
+@media (max-width: 24rem) {
+  #session .grant-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 6px;
+  }
+  #session .grant-row button {
+    grid-column: 2;
+    justify-self: start;
+  }
+  #session .login-access-row,
+  #session .access-request-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #session .login-access-row button,
+  #session .access-request-row .access-request-actions {
+    grid-column: 1;
+  }
+}

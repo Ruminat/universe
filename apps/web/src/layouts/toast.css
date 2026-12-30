@@ -1,0 +1,115 @@
+.toast-host {
+  position: fixed;
+  inset: auto 20px max(20px, env(safe-area-inset-bottom)) auto;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  width: min(360px, calc(100vw - 24px));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.toast-host:popover-open {
+  display: flex;
+}
+
+.toast {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 8px 10px 14px;
+  border: 1px solid var(--popover-border);
+  border-left: 3px solid var(--tok-teal);
+  border-radius: 8px;
+  background: var(--popover);
+  color: var(--bright);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.4;
+  pointer-events: auto;
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity var(--t-fold) var(--fold-ease),
+    transform var(--t-fold) var(--fold-ease);
+}
+
+@starting-style {
+  .toast {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.toast[data-closing='true'] {
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+}
+
+.toast[data-tone='error'] {
+  border-color: color-mix(in srgb, var(--tok-red) 45%, var(--popover-border));
+  border-left-color: var(--tok-red);
+}
+
+.toast-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.toast-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background var(--t-fast),
+    color var(--t-fast);
+}
+
+.toast-close svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (hover: hover) {
+  .toast-close:hover {
+    background: var(--hover);
+    color: var(--bright);
+  }
+}
+
+@media (pointer: coarse) {
+  .toast-close {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (max-width: 600px) {
+  .toast-host {
+    inset: auto 12px max(14px, env(safe-area-inset-bottom)) 12px;
+    width: auto;
+    align-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    transition: none;
+  }
+}

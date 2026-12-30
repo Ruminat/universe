@@ -1,0 +1,38 @@
+/* Палитра «Камень и глина»: тёплый тёмно-серый фон, приглушённые акценты (главный — глина).
+   Цветовые токены также читает scripts/android-palette.mjs. */
+:root {
+  --panel: #211f1c;
+  --hover: #2b2825;
+  --border: #33302c;
+  --guide: #46423c;
+  --text: #ddd8d1;
+
+  /* Цвета смысла блоков (имена исторические — от подсветки синтаксиса) */
+  --tok-blue: #a0aebb;
+  --tok-teal: #9db8ad;
+  --tok-yellow: #ccb184;
+  --tok-orange: #cf9f86;
+  --tok-purple: #b8a3b9;
+  --tok-green: #a8b39b;
+  --tok-lightblue: #b4c2cc;
+  --tok-number: #c8b2a4;
+  --tok-red: #df8a7c;
+
+  /* Всплывающие окна, меню, подсказки, кнопки и выделение */
+  --popover: #282522;
+  --popover-border: #403c37;
+  --overlay: rgb(0 0 0 / 0.55);
+  --placeholder: #7b756d;
+  --selection: #55433a;
+  --list-active: #3a302a;
+  --accent-pressed: #bd8d74;
+  --danger: #a94c42;
+  --danger-hover: #943f36;
+  --white: #ffffff;
+
+  /* Сворачивание — 0.22s с этой кривой (Fold, VaultCard, карточки «Главного», группы сейфа);
+     мелкие появления (подсказки) — 0.12s */
+  --fold-ease: cubic-bezier(0.2, 0, 0, 1);
+  --t-fold: 0.22s;
+  --t-fast: 0.12s;
+}

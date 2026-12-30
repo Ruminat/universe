@@ -1,0 +1,58 @@
+:where(.widget-catalog) .catalog-group {
+  display: grid;
+  gap: 10px;
+}
+
+:where(.widget-catalog) h2 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+:where(.widget-catalog) .specs {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+:where(.widget-catalog) .specs > div {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+  gap: 4px 12px;
+  padding: 5px 0;
+}
+
+:where(.widget-catalog) .specs > div + div {
+  border-top: 1px solid var(--border);
+}
+
+:where(.widget-catalog) dt {
+  color: var(--muted);
+}
+
+:where(.widget-catalog) dd {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+:where(.widget-catalog) dd > span {
+  overflow-wrap: anywhere;
+}
+
+:where(.widget-catalog) .footnote a {
+  color: inherit;
+}
+
+@media (max-width: 600px) {
+  :where(.widget-catalog) .specs > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  :where(.widget-catalog) dt {
+    font-size: 13px;
+  }
+}

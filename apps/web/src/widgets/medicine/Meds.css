@@ -1,0 +1,59 @@
+:where(.widget-meds) .recent-care {
+  margin: 10px 0 16px;
+}
+
+:where(.widget-meds) .recent-care p {
+  margin: 4px 0;
+}
+
+:where(.widget-meds) .recent-care strong {
+  color: var(--bright);
+}
+
+:where(.widget-meds) .meds {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+:where(.widget-meds) .meds li {
+  display: grid;
+  grid-template-columns: 1fr;
+  padding: 7px 0 7px 12px;
+  border-left: 2px solid var(--border);
+  margin-bottom: 4px;
+}
+
+:where(.widget-meds) .meds li[data-ongoing='true'] {
+  border-left-color: var(--tok-green);
+}
+
+:where(.widget-meds) .m-name {
+  color: var(--bright);
+}
+:where(.widget-meds) .m-dose {
+  font-size: 14px;
+}
+:where(.widget-meds) .m-dur {
+  font-size: 13px;
+  color: var(--muted);
+}
+:where(.widget-meds) [data-ongoing='true'] .m-dur {
+  color: var(--tok-green);
+}
+
+:where(.widget-meds) .sections {
+  display: flex;
+  flex-direction: column;
+}
+
+:where(.widget-meds) .list {
+  margin: 2px 0 10px;
+  padding-left: 18px;
+}
+:where(.widget-meds) .list li {
+  padding: 2px 0;
+}
+:where(.widget-meds) .list li::marker {
+  color: var(--muted);
+}
