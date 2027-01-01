@@ -22,4 +22,4 @@ ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH.
 
 ## Итог
 
-Запись сделана после отказа hook. Push на GitHub не ушёл, Codecheck и Deploy Production не запускались.
+После записи JDK снова подключили из локальных инструментов, повторный pre-push прошёл, `main` ушёл на GitHub.

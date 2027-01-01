@@ -134,7 +134,8 @@ test('Search jump from another page opens the nested card and highlights the ite
   const dialog = await openSearch(page, 'пункт бета')
   await dialog.getByRole('option').filter({ hasText: 'Пункт бета' }).click()
   await expect(page).toHaveURL(/\/p\/guide\/#find=/)
-  const item = page.locator('li', { hasText: 'Пункт бета' })
+  await expect(dialog).toBeHidden()
+  const item = page.locator('[data-space-page] li', { hasText: 'Пункт бета' })
   await expect(item).toBeVisible()
   await expect(item).toBeInViewport()
   await expect(page.locator('[data-fold="page:guide:список"]')).toHaveAttribute(
@@ -156,7 +157,8 @@ test('Search jump on the same Space page reopens a collapsed card', async ({
 
   const dialog = await openSearch(page, 'пункт альфа')
   await dialog.getByRole('option').filter({ hasText: 'Пункт альфа' }).click()
-  const item = page.locator('li', { hasText: 'Пункт альфа' })
+  await expect(dialog).toBeHidden()
+  const item = page.locator('[data-space-page] li', { hasText: 'Пункт альфа' })
   await expect(item).toBeVisible()
   await expect(item).toBeInViewport()
 
@@ -166,6 +168,7 @@ test('Search jump on the same Space page reopens a collapsed card', async ({
 
   const again = await openSearch(page, 'пункт альфа')
   await again.getByRole('option').filter({ hasText: 'Пункт альфа' }).click()
+  await expect(again).toBeHidden()
   await expect(item).toBeVisible()
   await expect(item).toBeInViewport()
 })
@@ -366,7 +369,8 @@ test('Search jump works when the Space page is the home page', async ({
   ).toHaveAttribute('href', /^\/#find=/)
   await dialog.getByRole('option').filter({ hasText: 'Пункт бета' }).click()
   await expect(page).toHaveURL(/\/#find=/)
-  const item = page.locator('li', { hasText: 'Пункт бета' })
+  await expect(dialog).toBeHidden()
+  const item = page.locator('[data-space-page] li', { hasText: 'Пункт бета' })
   await expect(item).toBeVisible()
   await expect(item).toBeInViewport()
 })
