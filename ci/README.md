@@ -23,4 +23,4 @@ gh api repos/Ruminat/universe/actions/jobs/<job-id>/logs
 
 ## Записи
 
-Новых падений в `Ruminat/universe` пока не зафиксировано.
+- [2027-01-01 · pre-push Android без JAVA_HOME](2027-01-01-pre-push-android-java-home.md)
