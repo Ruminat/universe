@@ -3,9 +3,6 @@ dist/
 .astro/
 coverage/
 package-lock.json
-apps/web/src/data/docs.json
-apps/web/scripts/logo-review/
-apps/web/scripts/navigation-review/
 build/
 .gradle/
 .kotlin/

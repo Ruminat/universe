@@ -134,12 +134,12 @@ const rules = [
   [/^prettier\.config\.mjs$/, 'web-checks'],
   [/^\.prettierignore$/, 'common'],
   [
-    /^deploy\/(nginx\.conf|Caddyfile|cloudflare-only\.conf|security-headers\.conf|universe-api\.service|wrangler\.production\.jsonc)$/,
+    /^deploy\/(cloudflare-only\.conf|security-headers\.conf|wrangler\.production\.jsonc)$/,
     'common'
   ],
   [/^deploy\/origin\//, 'common'],
   [
-    /^scripts\/(dev-local\.mjs|compare-screenshots\.mjs|guard-local-check\.py|rehearse-phrasebook\.sh|stage-universe-import\.sh)$/,
+    /^scripts\/(dev-local\.mjs|compare-screenshots\.mjs|guard-local-check\.py|rehearse-phrasebook\.sh)$/,
     'common'
   ]
 ]

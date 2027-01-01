@@ -283,8 +283,8 @@ describe('path map', () => {
         'deploy/wrangler.production.jsonc',
         'deploy/production/build-backend.sh',
         'tests/production/test_release.py',
-        'deploy/nginx.conf',
-        'deploy/origin/Caddyfile',
+        'deploy/security-headers.conf',
+        'deploy/origin/install.sh',
         '.github/workflows/deploy-api-staging.yml',
         '.github/workflows/deploy-web-staging.yml',
         '.github/workflows/deploy-production.yml'

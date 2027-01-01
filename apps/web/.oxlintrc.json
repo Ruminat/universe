@@ -36,10 +36,5 @@
       }
     ]
   },
-  "ignorePatterns": [
-    "dist/**",
-    ".astro/**",
-    "coverage/**",
-    "scripts/logo-review/**"
-  ]
+  "ignorePatterns": ["dist/**", ".astro/**", "coverage/**"]
 }
