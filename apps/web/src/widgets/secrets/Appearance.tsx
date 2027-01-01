@@ -74,6 +74,9 @@ export function AppearanceFields({
 }) {
   const nameId = useId()
   const [pickerOpen, setPickerOpen] = useState(false)
+  const [pickerOpener, setPickerOpener] = useState<HTMLButtonElement | null>(
+    null
+  )
   const color = isCardColor(value.color) ? value.color : undefined
   const colorLabel = color
     ? CARD_COLORS.find((item) => item.id === color)?.label
@@ -103,6 +106,7 @@ export function AppearanceFields({
         <button
           type='button'
           className='vc-appearance-trigger'
+          data-appearance-opener='vault-appearance'
           disabled={disabled}
           style={
             color
@@ -111,7 +115,10 @@ export function AppearanceFields({
                 } as CSSProperties)
               : undefined
           }
-          onClick={() => setPickerOpen(true)}
+          onClick={(event) => {
+            setPickerOpener(event.currentTarget)
+            setPickerOpen(true)
+          }}
         >
           <VaultIcon icon={value.icon} />
           <span>
@@ -130,6 +137,8 @@ export function AppearanceFields({
             defaultColor='red'
             defaultIconLabel='Замок по умолчанию'
             maxTitleLength={64}
+            opener={pickerOpener}
+            openerKey='vault-appearance'
             initial={{
               title: value.name ?? '',
               icon: value.icon || undefined,

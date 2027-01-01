@@ -6,6 +6,7 @@ import { FlashcardSession } from './FlashcardSession'
 import { importFlashcards, type FlashcardStudy } from './FlashcardStudy'
 import { Icon } from './FlashcardStudyCard'
 import { useFlashcardStudySession } from './FlashcardStudySession'
+import { undoShortcut } from './FlashcardStudyKeys'
 import './Flashcards.css'
 
 export type { FlashcardStudy }
@@ -32,6 +33,8 @@ export default function Flashcards({ initial }: { initial: FlashcardStudy }) {
     last,
     answers,
     revealed,
+    hintShown,
+    toggleHint,
     deleting,
     setDeleting,
     importing,
@@ -87,10 +90,12 @@ export default function Flashcards({ initial }: { initial: FlashcardStudy }) {
     <button
       type='button'
       className='study-quiet study-undo'
+      aria-keyshortcuts={undoShortcut === '⌘Z' ? 'Meta+Z' : 'Control+Z'}
       onClick={() => undo()}
     >
       <Icon name='undo' />
       Отменить оценку
+      <kbd aria-hidden='true'>{undoShortcut}</kbd>
     </button>
   )
 
@@ -166,6 +171,8 @@ export default function Flashcards({ initial }: { initial: FlashcardStudy }) {
           answers={answers}
           data={data}
           revealed={revealed}
+          hintShown={hintShown}
+          onToggleHint={toggleHint}
           ratingDisabled={ratingDisabled}
           deleteDisabled={deleteDisabled}
           busy={busy}
@@ -187,6 +194,7 @@ export default function Flashcards({ initial }: { initial: FlashcardStudy }) {
           onRatingPointerDown={pressCard}
           onRatingClickCapture={captureRatingClick}
           onContinueNew={continueNew}
+          onContinue={() => select(deck, mode)}
         />
       )}
       {deleting && (

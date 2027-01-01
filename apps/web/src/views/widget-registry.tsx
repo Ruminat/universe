@@ -188,10 +188,12 @@ function CatalogWidget({
 
 function PhrasebookWidget({
   title,
-  summary
+  summary,
+  foldId
 }: {
   title?: string | undefined
   summary: ContentSummary | undefined
+  foldId: string
 }) {
   const [refreshed, setRefreshed] = useState<{
     base: ContentSummary | undefined
@@ -235,7 +237,7 @@ function PhrasebookWidget({
   return (
     <div className='widget-phrasebook widget-scope'>
       <Fold
-        id='phrasebook'
+        id={foldId}
         title={title ?? 'Разговорник'}
         color='teal'
         summary='Слова и произношение'
@@ -278,19 +280,23 @@ export function SpaceWidget({
   title,
   props,
   summary,
-  pageId
+  pageId,
+  blockId
 }: {
   widget: SpaceWidgetKey
   title?: string
   props?: Record<string, unknown>
   summary: ContentSummary | undefined
   pageId: string
+  blockId?: string
 }) {
   switch (widget) {
     case 'documents': {
       if (!summary?.document?.count)
         return <p className='meta'>Пока нет документов.</p>
-      const id = typeof props?.id === 'string' && props.id ? props.id : 'files'
+      const id =
+        blockId ??
+        (typeof props?.id === 'string' && props.id ? props.id : 'files')
       return (
         <Suspense
           fallback={<output className='meta'>Загружаем документы…</output>}
@@ -330,7 +336,13 @@ export function SpaceWidget({
       )
     }
     case 'phrasebook':
-      return <PhrasebookWidget title={title} summary={summary} />
+      return (
+        <PhrasebookWidget
+          title={title}
+          summary={summary}
+          foldId={blockId ?? 'phrasebook'}
+        />
+      )
     case 'medicine':
       return (
         <SectionWidget<MedicineContent>

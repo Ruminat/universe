@@ -114,12 +114,15 @@ func (a *universeAPI) upsertSpacePage(w http.ResponseWriter, r *http.Request) {
 	if pathID := r.PathValue("id"); pathID != "" {
 		input.ID = pathID
 	}
-	page, err := a.db.UpsertSpacePage(r.Context(), principal(r).userID, input)
+	page, created, err := a.db.UpsertSpacePage(r.Context(), principal(r).userID, input)
 	if err != nil {
 		apiError(w, err)
 		return
 	}
-	writeJSON(w, page)
+	writeJSON(w, struct {
+		storage.SpacePage
+		Created bool `json:"created"`
+	}{page, created})
 }
 
 func (a *universeAPI) deleteSpacePage(w http.ResponseWriter, r *http.Request) {

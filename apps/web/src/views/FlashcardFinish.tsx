@@ -61,7 +61,9 @@ export function FlashcardFinish({
   undoButton,
   backButton,
   onBack,
-  onContinueNew
+  onContinueNew,
+  canContinue,
+  onContinue
 }: {
   answers: Answer[]
   skipped: number
@@ -74,6 +76,8 @@ export function FlashcardFinish({
   backButton: RefObject<HTMLButtonElement | null>
   onBack: () => void
   onContinueNew: () => void
+  canContinue: boolean
+  onContinue: () => void
 }) {
   const title = useId()
   const { percent, best, recovered, praise } = sessionResult(answers)
@@ -110,6 +114,11 @@ export function FlashcardFinish({
           <button type='button' disabled={!complete} onClick={onContinueNew}>
             {mode === 'review' ? 'Взять новые' : 'Ещё новых'} ·{' '}
             {Math.min(skipped, newBatch)}
+          </button>
+        )}
+        {canContinue && (
+          <button type='button' disabled={!complete} onClick={onContinue}>
+            Продолжить занятие
           </button>
         )}
         <button

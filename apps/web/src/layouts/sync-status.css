@@ -4,7 +4,7 @@
   color: var(--muted);
 }
 
-.status-control button {
+.status-sync {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -19,7 +19,7 @@
 }
 
 @media (pointer: coarse) {
-  .status-control button {
+  .status-sync {
     width: 32px;
     height: 44px;
   }
@@ -29,6 +29,7 @@
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
+  z-index: 1;
   width: max-content;
   max-width: min(300px, calc(100vw - 128px));
   padding: 8px 10px;
@@ -37,6 +38,46 @@
   background: var(--popover);
   color: var(--text);
   font-size: 12px;
+}
+
+/* Перекрывает зазор, чтобы подсказка не закрывалась по пути курсора к кнопке. */
+.status-tip::before {
+  content: '';
+  position: absolute;
+  inset: -6px 0 100%;
+}
+
+.status-pending {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.status-retry {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .status-retry {
+    min-height: 36px;
+  }
+}
+
+@media (hover: hover) {
+  .status-retry:hover {
+    background: var(--hover);
+  }
 }
 
 .status-announcement {
@@ -86,7 +127,7 @@
 }
 
 @media (hover: hover) {
-  .status-control button:hover {
+  .status-sync:hover {
     color: var(--text);
     background: var(--hover);
   }

@@ -253,3 +253,28 @@ func TestSpacePageIconsThroughMCPAndAPI(t *testing.T) {
 		t.Fatalf("expected changed summary and cleared icon after reset, got %+v", afterReset)
 	}
 }
+
+func TestSpacePageUpsertReportsCreated(t *testing.T) {
+	t.Parallel()
+	f := testUniverse(t)
+	const session = "synthetic-space-created-session"
+	testAccount(t, f, session)
+
+	created := readResult[struct {
+		ID      string `json:"id"`
+		Created bool   `json:"created"`
+	}](t, requestAPI(f.mux, "PUT", "/api/v1/pages/created-flag", session, "",
+		`{"title":"Новая"}`), http.StatusOK)
+	if created.ID != "created-flag" || !created.Created {
+		t.Fatalf("expected created page, got %+v", created)
+	}
+
+	updated := readResult[struct {
+		ID      string `json:"id"`
+		Created bool   `json:"created"`
+	}](t, requestAPI(f.mux, "PUT", "/api/v1/pages/created-flag", session, "",
+		`{"title":"Обновлённая"}`), http.StatusOK)
+	if updated.ID != "created-flag" || updated.Created {
+		t.Fatalf("expected updated page, got %+v", updated)
+	}
+}

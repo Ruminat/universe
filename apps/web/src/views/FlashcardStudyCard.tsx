@@ -2,7 +2,6 @@ import {
   useId,
   useLayoutEffect,
   useRef,
-  useState,
   type PointerEvent as ReactPointerEvent,
   type RefObject
 } from 'react'
@@ -54,19 +53,23 @@ export function StudyCard({
   card,
   controls,
   revealed,
+  hintShown,
   disabled,
   onRate,
-  onFlip
+  onFlip,
+  onToggleHint
 }: {
   card: Card
   controls: RefObject<HTMLDivElement | null>
   revealed: boolean
+  hintShown: boolean
   disabled: boolean
   onRate: (rating: Rating) => void
   onFlip: (() => void) | undefined
+  onToggleHint: () => void
 }) {
   const { id, front, back, pronunciation, image, examples, hint, note } = card
-  const [showHint, setShowHint] = useState(false)
+  const showHint = hintShown
   const label = useId()
   const hintID = useId()
   const articleRef = useRef<HTMLElement>(null)
@@ -271,10 +274,12 @@ export function StudyCard({
             className='study-quiet'
             aria-controls={hintID}
             aria-expanded={showHint}
-            onClick={() => setShowHint(!showHint)}
+            aria-keyshortcuts='H'
+            onClick={onToggleHint}
           >
             <Icon name='hint' />
             Подсказка
+            <kbd aria-hidden='true'>H</kbd>
           </button>
           <p
             ref={hintText}

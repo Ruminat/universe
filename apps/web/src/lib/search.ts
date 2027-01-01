@@ -3,7 +3,8 @@
 // Ссылка на результат: <страница>#find=<id блока>[/<номер пункта>]; раскрывает и подсвечивает скрипт в Base.astro.
 
 export const ITEM_SELECTOR = 'li:not(:has(li)), [data-search-item]'
-const SKIP = 'script, style, svg, template, .sr-only, .fold-head'
+const SKIP =
+  'script, style, svg, template, .sr-only, .fold-head, output, .phrase-skeleton, [data-trip-details-pending]'
 
 export interface Entry {
   href: string

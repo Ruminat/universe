@@ -139,7 +139,8 @@ export function mountSpacePage(
     if (!heading) return
     heading.tabIndex = -1
     heading.focus({ preventScroll: true })
-    window.scrollTo({ top: 0, behavior: 'instant' })
+    if (!location.hash.startsWith('#find='))
+      window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
   function conceal() {

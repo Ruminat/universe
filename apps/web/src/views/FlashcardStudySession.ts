@@ -104,6 +104,7 @@ export function useFlashcardStudySession(initial: FlashcardStudy) {
     hasDue: boolean
   }>()
   const [revealed, setRevealed] = useState(false)
+  const [hintShown, setHintShown] = useState(false)
   const [deleting, setDeleting] = useState<ReviewCard>()
   const [importing, setImporting] = useState(false)
   const [action, setAction] = useState<Action & { error?: string }>()
@@ -223,6 +224,7 @@ export function useFlashcardStudySession(initial: FlashcardStudy) {
     setData(scheduledStudy(result))
     setDeck(selected)
     setRevealed(false)
+    setHintShown(false)
   }
 
   function focusCard(signal?: AbortSignal, restoreFrom?: Element) {
@@ -250,6 +252,7 @@ export function useFlashcardStudySession(initial: FlashcardStudy) {
     setMode('plan')
     setNewRemaining(newBatch)
     setLast(undefined)
+    setHintShown(false)
     focusCard()
   }
 
@@ -268,6 +271,7 @@ export function useFlashcardStudySession(initial: FlashcardStudy) {
     setLast((previous) => reconcileDeleted(previous, removed))
     setDeleting(undefined)
     setRevealed(false)
+    setHintShown(false)
     setAction(undefined)
     showToast('Карточка удалена')
     focusCard()
@@ -304,6 +308,7 @@ export function useFlashcardStudySession(initial: FlashcardStudy) {
       returningDeck.current = deck
       setDeck(undefined)
       setRevealed(false)
+      setHintShown(false)
     }
     void run(
       { type: 'load', deck: selected, mode: nextMode },
@@ -339,6 +344,7 @@ export function useFlashcardStudySession(initial: FlashcardStudy) {
       { id: intent.id, rating: intent.rating }
     ])
     setRevealed(false)
+    setHintShown(false)
     setData((current) => ({
       ...current,
       items: current.items.slice(1),
@@ -361,6 +367,7 @@ export function useFlashcardStudySession(initial: FlashcardStudy) {
       previous ? { ...previous, before: discard(previous.before) } : undefined
     )
     setRevealed(false)
+    setHintShown(false)
   }
 
   function submit(intent: Intent) {
@@ -403,6 +410,7 @@ export function useFlashcardStudySession(initial: FlashcardStudy) {
       if (isNew(previous)) setNewRemaining((count) => count + 1)
       setData(last.before)
       setRevealed(last.intent.revealed)
+      setHintShown(false)
     }
     if (practice) {
       setAction(undefined)
@@ -495,6 +503,16 @@ export function useFlashcardStudySession(initial: FlashcardStudy) {
     }
   }, [sync.pending, restoring, action, deleting])
 
+  function showHint() {
+    if (!card?.hint || revealed) return
+    setHintShown(true)
+  }
+
+  function toggleHint() {
+    if (!card?.hint || revealed) return
+    setHintShown((shown) => !shown)
+  }
+
   function rate(rating: Rating) {
     if (!card || card === accepted.current || request.current || ratingDisabled)
       return
@@ -515,10 +533,14 @@ export function useFlashcardStudySession(initial: FlashcardStudy) {
       section,
       busy,
       pending,
+      canUndo: !!last && !pending,
+      revealed,
       confirmDelete,
       flip,
       focusCard,
-      rate
+      rate,
+      undo: () => undo(),
+      showHint
     })
   )
 
@@ -660,6 +682,8 @@ export function useFlashcardStudySession(initial: FlashcardStudy) {
     last,
     answers,
     revealed,
+    hintShown,
+    toggleHint,
     deleting,
     setDeleting,
     importing,

@@ -56,7 +56,8 @@ export default function Files({
           {tops.map((t) => (
             <div key={t.key} data-docs-top=''>
               <Fold
-                id={`files.${t.name}`}
+                id={`${id === 'files' ? 'files' : id}.${t.name}`}
+                legacyId={id === 'files' ? undefined : `files.${t.name}`}
                 title={t.name}
                 count={t.count}
                 date={documentYears(t.from, t.to) ?? ''}

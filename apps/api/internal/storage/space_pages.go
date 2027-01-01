@@ -133,34 +133,34 @@ func (u *Universe) GetSpacePage(ctx context.Context, userID, id string) (SpacePa
 	return page, err
 }
 
-func (u *Universe) UpsertSpacePage(ctx context.Context, userID string, input SpacePageInput) (SpacePage, error) {
+func (u *Universe) UpsertSpacePage(ctx context.Context, userID string, input SpacePageInput) (SpacePage, bool, error) {
 	title, err := normalizeSpaceTitle(input.Title)
 	if err != nil {
-		return SpacePage{}, err
+		return SpacePage{}, false, err
 	}
 	explicitID := strings.TrimSpace(input.ID)
 	if explicitID != "" && !ValidSpaceID(explicitID) {
-		return SpacePage{}, ErrInvalid
+		return SpacePage{}, false, ErrInvalid
 	}
 	if input.ExpectedRevision != nil && *input.ExpectedRevision < 0 {
-		return SpacePage{}, ErrInvalid
+		return SpacePage{}, false, ErrInvalid
 	}
 	var desc string
 	if input.Description != nil {
 		desc, err = normalizeSpaceDescription(*input.Description)
 		if err != nil {
-			return SpacePage{}, err
+			return SpacePage{}, false, err
 		}
 	}
 	var icon string
 	if input.Icon != nil {
 		icon, err = normalizeSpaceIcon(*input.Icon)
 		if err != nil {
-			return SpacePage{}, err
+			return SpacePage{}, false, err
 		}
 	}
 	if input.Content != nil && len(*input.Content) > maxSpaceContentBytes {
-		return SpacePage{}, ErrInvalid
+		return SpacePage{}, false, ErrInvalid
 	}
 	var inputBlocks []PageBlock
 	var inputBlocksJSON sql.NullString
@@ -168,12 +168,13 @@ func (u *Universe) UpsertSpacePage(ctx context.Context, userID string, input Spa
 		var encoded string
 		inputBlocks, encoded, err = normalizeAndMarshalBlocks(*input.Blocks)
 		if err != nil {
-			return SpacePage{}, err
+			return SpacePage{}, false, err
 		}
 		inputBlocksJSON = sql.NullString{String: encoded, Valid: true}
 	}
 	now := time.Now().Unix()
 	var result SpacePage
+	created := false
 	err = transact(ctx, u.db, func(tx *sql.Tx) error {
 		id := explicitID
 		if id == "" {
@@ -239,6 +240,7 @@ func (u *Universe) UpsertSpacePage(ctx context.Context, userID string, input Spa
 			}
 		}
 
+		created = !exists
 		if exists {
 			nextRev := cur.Revision + 1
 			if _, err := tx.ExecContext(ctx,
@@ -274,7 +276,7 @@ func (u *Universe) UpsertSpacePage(ctx context.Context, userID string, input Spa
 		}
 		return nil
 	})
-	return result, err
+	return result, created, err
 }
 
 func resolveSpacePageSection(ctx context.Context, tx *sql.Tx, userID, currentSectionID string, inputSectionID *string) (string, any, error) {

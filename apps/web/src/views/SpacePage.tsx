@@ -249,6 +249,7 @@ export default function SpacePage({
                   widget={block.widget}
                   summary={summary}
                   pageId={page.id}
+                  blockId={block.id}
                   {...(block.title ? { title: block.title } : {})}
                   {...(block.props ? { props: block.props } : {})}
                 />

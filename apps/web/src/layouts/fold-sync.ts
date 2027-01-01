@@ -15,6 +15,17 @@ import {
   SESSION_ENDED
 } from '../lib/private-api'
 import { applyFoldState, createFoldReveal, setOpen } from './fold-dom'
+import {
+  ackPendingQueue,
+  pendingValues,
+  putPending,
+  readPendingQueue,
+  takePendingBatch,
+  withPendingLock,
+  writePendingQueue,
+  type PendingQueue
+} from './fold-pending'
+import { pendingChangesLabel } from './sync-status'
 
 export function initFoldSync() {
   let sessionEnded = false
@@ -23,11 +34,35 @@ export function initFoldSync() {
   let pendingKey: string | undefined
   const statusEl = document.querySelector<HTMLElement>('.status-sync')!
   const statusText = document.querySelector<HTMLElement>('.status-text')!
+  const pendingText = document.querySelector<HTMLElement>('.status-pending')!
+  const retryBtn = document.querySelector<HTMLButtonElement>('.status-retry')!
+
+  function readQueue() {
+    return readPendingQueue(pendingKey)
+  }
+
+  function unsavedCount() {
+    return Object.keys({
+      ...pendingValues(readQueue()),
+      ...pending,
+      ...inflight
+    }).length
+  }
+
+  function refreshTip() {
+    const count = unsavedCount()
+    pendingText.hidden = sessionEnded || count === 0
+    pendingText.textContent = pendingChangesLabel(count)
+    const offline = statusEl.dataset.sync === 'offline' && !sessionEnded
+    if (!offline && document.activeElement === retryBtn) statusEl.focus()
+    retryBtn.hidden = !offline
+  }
 
   function setStatus(kind: 'ok' | 'saving' | 'offline', text: string) {
     statusEl.dataset.sync = kind
     statusText.textContent = text
     document.querySelector('.status-announcement')!.textContent = text
+    refreshTip()
   }
 
   function writeCache(nextState: FoldState) {
@@ -36,32 +71,35 @@ export function initFoldSync() {
     } catch {}
   }
 
-  // Изменения, ещё не принятые сервером, лежат в localStorage: переживают перезагрузку и закрытие страницы.
-  // Очередь общая для вкладок, поэтому каждая вкладка снимает из неё только то, что сервер принял от неё самой.
-  const readPending = () =>
-    pendingKey ? validFoldChanges(readStored(pendingKey)) : {}
-
-  function writePending(queue: FoldState) {
-    try {
-      if (!pendingKey) return
-      if (Object.keys(queue).length)
-        localStorage.setItem(pendingKey, JSON.stringify(queue))
-      else localStorage.removeItem(pendingKey)
-    } catch {}
-  }
-
-  function ackPending(sentChanges: FoldState) {
-    const queue = readPending()
-    for (const k in sentChanges)
-      if (queue[k] === sentChanges[k]) delete queue[k]
-    writePending(queue)
+  function syncPendingFromStorage() {
+    pending = { ...pendingValues(readQueue()), ...unwritten }
   }
 
   let pending: FoldState = {}
-  let inflight: FoldState = {}
+  let unwritten: FoldState = {}
+  let inflight: PendingQueue = {}
   let state: FoldState = {}
   let hasLocalLayout = false
   let layoutWaitElapsed = false
+  let flight: Promise<void> | undefined
+  let queueWrite: Promise<void> = Promise.resolve()
+  let pushAgain = false
+
+  function enqueueQueueWrite(task: () => void) {
+    const run = queueWrite.then(() => withPendingLock(pendingKey, task))
+    queueWrite = run.then(
+      () => undefined,
+      () => undefined
+    )
+    return run
+  }
+
+  async function mutateQueue(mutator: (queue: PendingQueue) => PendingQueue) {
+    await enqueueQueueWrite(() => {
+      writePendingQueue(pendingKey, mutator(readQueue()))
+    })
+    syncPendingFromStorage()
+  }
 
   async function loadLocalState() {
     if (cacheKey) return
@@ -92,8 +130,10 @@ export function initFoldSync() {
         } catch {}
       }
     }
-    pending = readPending()
-    writePending(pending)
+    await enqueueQueueWrite(() => {
+      writePendingQueue(pendingKey, readQueue())
+    })
+    syncPendingFromStorage()
     try {
       hasLocalLayout = localStorage.getItem(cacheKey) !== null
     } catch {}
@@ -103,8 +143,9 @@ export function initFoldSync() {
   // Серверное состояние поверх локального, но свои неотправленные изменения важнее.
   // Событие — для частей страницы, которые сами рисуют свёрнутость (группы в «Секретах», src/lib/fold-state.ts)
   function merge(remote: FoldState, save = true, animate = false) {
+    syncPendingFromStorage()
     const previous = state
-    state = { ...remote, ...inflight, ...pending }
+    state = { ...remote, ...pendingValues(inflight), ...pending }
     applyFoldState(state, previous, animate)
     if (save) writeCache(state)
     document.dispatchEvent(new CustomEvent(CHANGED_EVENT, { detail: state }))
@@ -123,6 +164,14 @@ export function initFoldSync() {
     return true
   }
 
+  function runExclusive(task: () => Promise<void>) {
+    if (flight) return flight
+    flight = task().finally(() => {
+      flight = undefined
+    })
+    return flight
+  }
+
   // Подтягиваем общее состояние с сервера: при загрузке, когда страница снова на экране
   // (вкладка или приложение на телефоне висят в памяти часами) и раз в минуту, пока она открыта
   async function pull() {
@@ -132,13 +181,15 @@ export function initFoldSync() {
     setStatus('saving', 'Синхронизирую')
     try {
       await loadLocalState()
+      await queueWrite
       if (generation !== foldSession || Object.keys(inflight).length) return
       const response = await requestPrivate('/api/state')
       const remote: FoldState = await response.json()
       if (sessionEnded || generation !== foldSession) return
       const animate = !remoteStateLoaded && layoutWaitElapsed
       if (fresh(n)) merge(remote, true, animate)
-      if (Object.keys(pending).length) push()
+      syncPendingFromStorage()
+      if (Object.keys(pending).length) await pushNow()
       else if (!Object.keys(inflight).length)
         setStatus('ok', 'Синхронизировано')
     } catch {
@@ -155,39 +206,58 @@ export function initFoldSync() {
   let retry: number | undefined
   let batchSize = 200
 
-  function push(keepalive = false) {
-    clearTimeout(timer)
-    clearTimeout(retry)
-    if (
-      sessionEnded ||
-      !Object.keys(pending).length ||
-      Object.keys(inflight).length
-    )
+  async function withPushLock(
+    keepalive: boolean,
+    task: () => Promise<void>
+  ): Promise<void> {
+    const name = pendingKey ?? 'folds-pending'
+    if (!navigator.locks) {
+      await task()
       return
-    const entries = Object.entries(pending)
-    const patch = Object.fromEntries(entries.slice(0, batchSize))
+    }
+    await navigator.locks.request(
+      name,
+      keepalive ? { ifAvailable: true } : {},
+      async (lock) => {
+        if (!lock) return
+        await task()
+      }
+    )
+  }
+
+  async function pushBatches(keepalive: boolean) {
     const generation = foldSession
-    const n = ++sent
-    inflight = patch
-    pending = Object.fromEntries(entries.slice(batchSize))
-    setStatus('saving', 'Сохраняю')
-    requestPrivate('/api/state', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(patch),
-      keepalive // запрос долетит, даже если страницу уже закрывают
-    })
-      .then((r) => r.json())
-      .then((remote: FoldState) => {
-        if (sessionEnded || generation !== foldSession) return
+    while (!sessionEnded && generation === foldSession) {
+      await queueWrite
+      const queue = readQueue()
+      if (!Object.keys(queue).length) {
+        syncPendingFromStorage()
+        return true
+      }
+      const patch = takePendingBatch(queue, batchSize)
+      const n = ++sent
+      inflight = patch
+      pending = pendingValues(
+        Object.fromEntries(
+          Object.entries(queue).filter(([name]) => !(name in patch))
+        )
+      )
+      setStatus('saving', 'Сохраняю')
+      try {
+        const response = await requestPrivate('/api/state', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(pendingValues(patch)),
+          keepalive
+        })
+        const remote: FoldState = await response.json()
+        if (sessionEnded || generation !== foldSession) return false
         inflight = {}
-        ackPending(patch)
+        await mutateQueue((current) => ackPendingQueue(current, patch))
+        refreshTip()
         if (fresh(n)) merge(remote)
-        if (Object.keys(pending).length) push()
-        else setStatus('ok', 'Синхронизировано')
-      })
-      .catch((error: unknown) => {
-        if (sessionEnded || generation !== foldSession) return
+      } catch (error: unknown) {
+        if (sessionEnded || generation !== foldSession) return false
         inflight = {}
         if (
           error instanceof PrivateAPIError &&
@@ -196,19 +266,53 @@ export function initFoldSync() {
           const size = Object.keys(patch).length
           if (size > 1) {
             batchSize = Math.ceil(size / 2)
-            pending = { ...patch, ...pending }
-            push()
-          } else {
-            ackPending(patch)
-            if (Object.keys(pending).length) push()
-            else void pull()
+            continue
           }
-          return
+          await mutateQueue((current) => ackPendingQueue(current, patch))
+          continue
         }
-        pending = { ...patch, ...pending }
+        syncPendingFromStorage()
         setStatus('offline', 'Не сохранилось на сервере, повторю')
-        retry = window.setTimeout(push, 10000)
-      })
+        retry = window.setTimeout(() => {
+          void runExclusive(() => pushNow())
+        }, 10000)
+        return false
+      }
+    }
+    return false
+  }
+
+  async function pushNow(keepalive = false) {
+    clearTimeout(timer)
+    clearTimeout(retry)
+    if (sessionEnded) return
+    await queueWrite
+    await withPushLock(keepalive, async () => {
+      if (sessionEnded || Object.keys(inflight).length) return
+      pushAgain = false
+      const saved = await pushBatches(keepalive)
+      if (!saved) return
+      await queueWrite
+      if (Object.keys(readQueue()).length || pushAgain) {
+        pushAgain = false
+        const again = await pushBatches(keepalive)
+        if (!again) return
+      }
+      if (!Object.keys(readQueue()).length && !Object.keys(inflight).length)
+        setStatus('ok', 'Синхронизировано')
+    })
+    if (pushAgain && !sessionEnded) {
+      pushAgain = false
+      await pushNow(keepalive)
+    }
+  }
+
+  function push(keepalive = false) {
+    if (flight && !keepalive) {
+      pushAgain = true
+      return
+    }
+    void (keepalive ? pushNow(true) : runExclusive(() => pushNow()))
   }
 
   function record(changes: FoldState) {
@@ -218,11 +322,19 @@ export function initFoldSync() {
     if (!Object.keys(changes).length) return
     state = { ...state, ...changes }
     pending = { ...pending, ...changes }
+    unwritten = { ...unwritten, ...changes }
     writeCache(state)
-    writePending({ ...readPending(), ...changes })
     setStatus('saving', 'Сохраняю')
+    void enqueueQueueWrite(() => {
+      writePendingQueue(pendingKey, putPending(readQueue(), changes))
+      for (const [name, value] of Object.entries(changes))
+        if (unwritten[name] === value) delete unwritten[name]
+    }).then(() => {
+      syncPendingFromStorage()
+      refreshTip()
+    })
     clearTimeout(timer)
-    timer = window.setTimeout(push, 400)
+    timer = window.setTimeout(() => push(), 400)
   }
 
   const foldReveal = createFoldReveal({
@@ -256,7 +368,7 @@ export function initFoldSync() {
     record
   }
 
-  let initialPull = pull()
+  let initialPull = runExclusive(pull)
 
   document.addEventListener(SESSION_ENDED, () => {
     sessionEnded = true
@@ -267,36 +379,62 @@ export function initFoldSync() {
     hasLocalLayout = layoutWaitElapsed = false
     clearTimeout(timer)
     clearTimeout(retry)
-    state = pending = inflight = {}
+    flight = undefined
+    queueWrite = Promise.resolve()
+    pushAgain = false
+    state = pending = unwritten = {}
+    inflight = {}
     setStatus('offline', 'Требуется вход')
   })
 
   document.addEventListener(SESSION_STARTED, () => {
     sessionEnded = false
-    initialPull = pull()
+    initialPull = runExclusive(pull)
   })
 
   // Уходим со страницы (переход по меню, сворачивание приложения) — отправляем сразу, не дожидаясь паузы
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') push(true)
-    else void pull()
+    else void runExclusive(pull)
   })
   window.addEventListener('pagehide', () => push(true))
   // Возврат «Назад» из кэша браузера: страница восстановлена как была, состояние надо обновить
   window.addEventListener('pageshow', (e) => {
-    if (e.persisted) void pull()
+    if (e.persisted) void runExclusive(pull)
   })
-  window.addEventListener('online', () => void pull())
+  window.addEventListener('online', () => void runExclusive(pull))
   setInterval(() => {
-    if (document.visibilityState === 'visible') void pull()
+    if (document.visibilityState === 'visible') void runExclusive(pull)
   }, 60000)
   // Другая вкладка этого браузера что-то свернула. Кэш обратно не пишем — иначе вкладки перекидываются записями
   window.addEventListener('storage', (e) => {
-    if (sessionEnded || !cacheKey || e.key !== cacheKey || !e.newValue) return
+    if (sessionEnded) return
+    if (pendingKey && e.key === pendingKey) {
+      syncPendingFromStorage()
+      state = { ...state, ...pending }
+      applyFoldState(state)
+      refreshTip()
+      return
+    }
+    if (!cacheKey || e.key !== cacheKey || !e.newValue) return
     try {
       merge(JSON.parse(e.newValue), false)
     } catch {}
   })
+
+  function retrySync() {
+    if (sessionEnded || flight || statusEl.dataset.sync !== 'offline') return
+    clearTimeout(timer)
+    clearTimeout(retry)
+    void runExclusive(async () => {
+      await queueWrite
+      syncPendingFromStorage()
+      if (Object.keys(readQueue()).length && remoteStateLoaded) await pushNow()
+      else await pull()
+    })
+  }
+
+  retryBtn.addEventListener('click', retrySync)
 
   document.addEventListener(
     'click',

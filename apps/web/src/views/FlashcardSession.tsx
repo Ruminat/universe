@@ -37,6 +37,7 @@ export function FlashcardSession({
   answers,
   data,
   revealed,
+  hintShown,
   ratingDisabled,
   deleteDisabled,
   busy,
@@ -54,10 +55,12 @@ export function FlashcardSession({
   onBack,
   onRate,
   onFlip,
+  onToggleHint,
   onDelete,
   onRatingPointerDown,
   onRatingClickCapture,
-  onContinueNew
+  onContinueNew,
+  onContinue
 }: {
   mode: StudyMode
   onPractice: () => void
@@ -68,6 +71,7 @@ export function FlashcardSession({
   answers: Answer[]
   data: FlashcardStudy
   revealed: boolean
+  hintShown: boolean
   ratingDisabled: boolean
   deleteDisabled: boolean
   busy: boolean
@@ -86,10 +90,12 @@ export function FlashcardSession({
   onBack: () => void
   onRate: (rating: Rating) => void
   onFlip: () => void
+  onToggleHint: () => void
   onDelete: () => void
   onRatingPointerDown: () => void
   onRatingClickCapture: (event: MouseEvent<HTMLFieldSetElement>) => void
   onContinueNew: () => void
+  onContinue: () => void
 }) {
   const practice = mode === 'practice'
   const controls = useRef<HTMLDivElement>(null)
@@ -173,8 +179,10 @@ export function FlashcardSession({
               card={card}
               controls={controls}
               revealed={revealed}
+              hintShown={hintShown}
               disabled={ratingDisabled}
               onRate={onRate}
+              onToggleHint={onToggleHint}
               onFlip={
                 busy
                   ? undefined
@@ -285,6 +293,8 @@ export function FlashcardSession({
           backButton={finishButton}
           onBack={onBack}
           onContinueNew={onContinueNew}
+          canContinue={complete && !!finishSchedule?.hasDue && !practice}
+          onContinue={onContinue}
         />
       ) : (
         <div className='study-empty'>

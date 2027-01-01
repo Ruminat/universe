@@ -1,16 +1,16 @@
 # Улучшить поведение диалогов выбора иконки и AI-импорта страниц
 
-Статус: открыта
+Статус: закрыта
 
 В двух служебных диалогах есть заметные сбои привычного поведения: поиск иконки преждевременно отправляет форму по `Enter`, а диалог импорта страниц нарушает общие правила модальных окон и не ведёт к результату после применения.
 
 ## Что сделать
 
-- В [apps/web/src/components/CardAppearanceDialog.tsx](../apps/web/src/components/CardAppearanceDialog.tsx):
+- В [apps/web/src/components/CardAppearanceDialog.tsx](../../apps/web/src/components/CardAppearanceDialog.tsx):
   - перехватывать `Enter` в поле поиска иконки, чтобы он не отправлял форму и не закрывал диалог;
   - при пустом поиске закреплять текущую выбранную иконку в начале сетки (чтобы она была видна, даже если находится за пределами первых 120);
   - возвращать фокус на кнопку открытия после закрытия диалога.
-- В [apps/web/src/components/SpaceImportDialog.tsx](../apps/web/src/components/SpaceImportDialog.tsx) и [apps/web/src/views/runtime.tsx](../apps/web/src/views/runtime.tsx):
+- В [apps/web/src/components/SpaceImportDialog.tsx](../../apps/web/src/components/SpaceImportDialog.tsx) и [apps/web/src/views/runtime.tsx](../../apps/web/src/views/runtime.tsx):
   - добавить закрытие по клику на фон (когда не идёт сохранение) и кнопку `×` в шапке диалога;
   - в `onApplied` показывать конкретную сводку в тосте (сколько страниц создано/обновлено) и переходить на новую страницу, если создана одна новая страница (или уходить с текущей, если она была удалена).
 

@@ -14,6 +14,7 @@ import {
 } from '../lib/card-appearance'
 import { rememberCardIcon } from '../lib/card-icon-lookup'
 import { CARD_ICONS, type CardIconEntry } from '../lib/card-icons.generated'
+import { pinOpenedCardIcon } from './card-appearance-icons'
 import './CardAppearanceDialog.css'
 
 const PAGE_SIZE = 120
@@ -34,6 +35,8 @@ export interface CardAppearanceDialogProps {
   defaultIconLabel?: string
   maxTitleLength?: number
   initial: CardAppearanceValue | undefined
+  opener?: HTMLElement | null
+  openerKey?: string
   onSave: (next: CardAppearanceValue) => void | Promise<void>
   onClose: () => void
 }
@@ -61,6 +64,8 @@ export default function CardAppearanceDialog({
   defaultIconLabel = 'Без иконки',
   maxTitleLength = 64,
   initial,
+  opener,
+  openerKey,
   onSave,
   onClose
 }: CardAppearanceDialogProps) {
@@ -77,23 +82,42 @@ export default function CardAppearanceDialog({
   const [selectedIcon, setSelectedIcon] = useState<
     { icon: string; d: string } | undefined
   >(() => resolveInitialIcon(initial))
+  const [openedIcon] = useState(() => selectedIcon?.icon)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
     const dialog = dialogRef.current
-    if (!dialog || dialog.open) return
-    dialog.showModal()
-    titleRef.current?.focus({ preventScroll: true })
-  }, [])
+    if (dialog && !dialog.open) {
+      dialog.showModal()
+      titleRef.current?.focus({ preventScroll: true })
+    }
+    return () => {
+      const restore = () => {
+        const current =
+          (opener?.isConnected ? opener : null) ??
+          (openerKey
+            ? document.querySelector<HTMLElement>(
+                `[data-appearance-opener="${CSS.escape(openerKey)}"]`
+              )
+            : null)
+        current?.focus({ preventScroll: true })
+      }
+      restore()
+      requestAnimationFrame(restore)
+    }
+  }, [opener, openerKey])
 
   const matches = useMemo<readonly CardIconEntry[]>(() => {
     const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
-    if (terms.length === 0) return CARD_ICONS
-    return CARD_ICONS.filter((entry) =>
-      terms.every((term) => entry.s.includes(term))
-    )
-  }, [query])
+    const found =
+      terms.length === 0
+        ? CARD_ICONS
+        : CARD_ICONS.filter((entry) =>
+            terms.every((term) => entry.s.includes(term))
+          )
+    return pinOpenedCardIcon(found, openedIcon, query)
+  }, [openedIcon, query])
 
   const visible = useMemo(() => matches.slice(0, limit), [matches, limit])
   const effectiveColor = selectedColor ?? defaultColor
@@ -311,6 +335,11 @@ export default function CardAppearanceDialog({
             value={query}
             disabled={busy}
             onChange={(event) => handleQueryChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter') return
+              if (event.nativeEvent.isComposing || event.keyCode === 229) return
+              event.preventDefault()
+            }}
             placeholder='Поиск иконок (travel, heart, медицина, деньги...)'
             aria-label='Поиск иконок'
           />

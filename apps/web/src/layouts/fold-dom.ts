@@ -96,7 +96,8 @@ export function createFoldReveal({ record, isRemoteLoaded }: FoldRevealDeps) {
       : candidates.find((f) => f.id === id)
     if (
       !fold ||
-      (id !== 'phrasebook' && document.querySelector('[data-content-stale]'))
+      (!fold.closest('.widget-phrasebook') &&
+        document.querySelector('[data-content-stale]'))
     )
       return
     const item =

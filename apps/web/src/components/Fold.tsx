@@ -57,6 +57,9 @@ export default function Fold({
   const bodyId = `fold-body-${id}`
   const appearance = useCardAppearance(id)
   const [pickerOpen, setPickerOpen] = useState(false)
+  const [pickerOpener, setPickerOpener] = useState<HTMLButtonElement | null>(
+    null
+  )
   const effectiveTitle = appearance?.title || title
   const effectiveColor = appearance?.color ?? color
   const effectiveIconPath = appearance?.d ?? iconPath
@@ -96,9 +99,13 @@ export default function Fold({
         <button
           type='button'
           className='fold-customize'
+          data-appearance-opener={id}
           aria-label={`Настроить «${effectiveTitle}»`}
           title='Название, иконка и цвет'
-          onClick={() => setPickerOpen(true)}
+          onClick={(event) => {
+            setPickerOpener(event.currentTarget)
+            setPickerOpen(true)
+          }}
         >
           <svg viewBox='0 0 256 256' aria-hidden='true'>
             <path
@@ -119,6 +126,8 @@ export default function Fold({
             defaultIconPath={iconPath}
             maxTitleLength={120}
             initial={appearance}
+            opener={pickerOpener}
+            openerKey={id}
             onSave={(next) => {
               setCardAppearance(id, {
                 ...(next.title ? { title: next.title } : {}),

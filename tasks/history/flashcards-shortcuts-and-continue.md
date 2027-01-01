@@ -1,16 +1,16 @@
 # Шорткаты Ctrl/Cmd+Z, H и кнопка «Продолжить занятие» во Flashcards
 
-Статус: открыта
+Статус: закрыта
 
 Во время повторения с клавиатуры нет горячих клавиш для отмены оценки и показа подсказки — приходится тянуться к мышке. А на экране завершения при наличии созревших карточек выводится текст «Есть карточки для следующего занятия», но единственная кнопка ведёт обратно к списку колод.
 
 ## Что сделать
 
-- В [apps/web/src/views/FlashcardStudyKeys.ts](../apps/web/src/views/FlashcardStudyKeys.ts) добавить:
+- В [apps/web/src/views/FlashcardStudyKeys.ts](../../apps/web/src/views/FlashcardStudyKeys.ts) добавить:
   - `Ctrl/Cmd + Z` (по `event.code === 'KeyZ'` с `ctrlKey || metaKey`, без `altKey`/`shiftKey`, чтобы работало и в русской раскладке) для вызова `undo()`, когда доступна отмена, включая экран завершения (`FlashcardFinish`);
   - `KeyH` для показа подсказки, когда у текущей карточки есть `hint` и ответ ещё скрыт.
 - Показать соответствующие `<kbd>`-подсказки на десктопе (`⌘Z` / `Ctrl+Z` и `H`, скрытые для `@media (pointer: coarse)`).
-- В [apps/web/src/views/FlashcardFinish.tsx](../apps/web/src/views/FlashcardFinish.tsx) и [apps/web/src/views/FlashcardSession.tsx](../apps/web/src/views/FlashcardSession.tsx) добавить кнопку «Продолжить занятие» при `complete && finishSchedule?.hasDue && !practice`, запускающую следующую сессию в текущей колоде без возврата к списку колод.
+- В [apps/web/src/views/FlashcardFinish.tsx](../../apps/web/src/views/FlashcardFinish.tsx) и [apps/web/src/views/FlashcardSession.tsx](../../apps/web/src/views/FlashcardSession.tsx) добавить кнопку «Продолжить занятие» при `complete && finishSchedule?.hasDue && !practice`, запускающую следующую сессию в текущей колоде без возврата к списку колод.
 
 ## Критерии приёмки
 

@@ -81,6 +81,8 @@ export default function Note({
   const [lifetime] = useState(() => new AbortController())
   const field = useRef<HTMLTextAreaElement>(null)
   const editButton = useRef<HTMLButtonElement>(null)
+  const [appearanceOpener, setAppearanceOpener] =
+    useState<HTMLButtonElement | null>(null)
   const pendingFocus = useRef<'field' | 'button' | null>(draft ? 'field' : null)
   const appearance = draft ? preview : card
   const customColor = isCardColor(appearance.color)
@@ -205,9 +207,13 @@ export default function Note({
         <button
           type='button'
           className='fold-customize note-customize'
+          data-appearance-opener={card.id}
           aria-label={`Настроить «${effectiveTitle}»`}
           title='Название, иконка и цвет'
-          onClick={() => setEditingAppearance(true)}
+          onClick={(event) => {
+            setAppearanceOpener(event.currentTarget)
+            setEditingAppearance(true)
+          }}
         >
           <svg viewBox='0 0 256 256' aria-hidden='true'>
             <path
@@ -300,6 +306,8 @@ export default function Note({
               defaultColor='plain'
               defaultIconLabel='Без иконки'
               maxTitleLength={64}
+              opener={appearanceOpener}
+              openerKey={card.id}
               initial={{
                 title: preview.name ?? '',
                 icon: preview.icon || undefined,

@@ -20,12 +20,43 @@
   min-width: 0;
 }
 
+.space-import-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .space-import-dialog h2 {
   margin: 0;
   color: var(--bright);
   font-size: 17px;
   font-weight: 600;
   line-height: 1.3;
+}
+
+.space-import-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.space-import-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+.space-import-close:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .space-import-lead {
@@ -219,6 +250,11 @@
 }
 
 @media (hover: hover) {
+  .space-import-close:not(:disabled):hover {
+    background: var(--hover);
+    color: var(--bright);
+  }
+
   .space-import-btn:not(:disabled):hover {
     background: var(--hover);
     color: var(--bright);
@@ -236,6 +272,11 @@
 }
 
 @media (pointer: coarse) {
+  .space-import-close {
+    width: 36px;
+    height: 36px;
+  }
+
   .space-import-btn {
     min-height: 36px;
     padding: 8px 14px;

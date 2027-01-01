@@ -1,12 +1,12 @@
 # Кнопка «Повторить» в индикаторе сбоя синхронизации
 
-Статус: открыта
+Статус: закрыта
 
 При потере связи с сервером (`data-sync="offline"`) клик по красной точке статуса в шапке показывает только статичный текст, а следующая автоматическая попытка синхронизации происходит лишь через 60 секунд.
 
 ## Что сделать
 
-- В [apps/web/src/layouts/SiteNav.astro](../apps/web/src/layouts/SiteNav.astro) и [apps/web/src/layouts/fold-sync.ts](../apps/web/src/layouts/fold-sync.ts) добавить кнопку «Повторить» внутрь `.status-tip`, когда синхронизация в состоянии `offline`.
+- В [apps/web/src/layouts/SiteNav.astro](../../apps/web/src/layouts/SiteNav.astro) и [apps/web/src/layouts/fold-sync.ts](../../apps/web/src/layouts/fold-sync.ts) добавить кнопку «Повторить» внутрь `.status-tip`, когда синхронизация в состоянии `offline`.
 - По нажатию немедленно запускать синхронизацию (`pull()` / `push()`) и обновлять состояние индикатора.
 - При наличии несохранённых локальных изменений показывать их количество в подсказке.
 

@@ -67,10 +67,15 @@ export async function loadSearchIndex(
           selection.selected = undefined
         return true
       })
-    index.entries.length = 0
-    for (const result of completed.values()) index.entries.push(...result.rows)
+    const indexedPages = new Map<string, Entry[]>()
+    for (const [href, result] of completed) indexedPages.set(href, result.rows)
+    const publish = () => {
+      index.entries.length = 0
+      for (const rows of indexedPages.values()) index.entries.push(...rows)
+      render()
+    }
     index.failed = false
-    render()
+    publish()
     async function indexNextPages() {
       while (!signal.aborted) {
         const page = queue.shift()
@@ -80,15 +85,20 @@ export async function loadSearchIndex(
             page.href,
             page.label,
             summary,
-            deadline(signal)
+            deadline(signal),
+            (rows) => {
+              if (signal.aborted) return
+              indexedPages.set(page.href, rows)
+              publish()
+            }
           )
           if (signal.aborted) return
           completed.set(page.href, {
             version: pageContentVersion(page.href, summary),
             rows: indexed
           })
-          index.entries.push(...indexed)
-          render()
+          indexedPages.set(page.href, indexed)
+          publish()
         } catch (error) {
           if (signal.aborted) return
           if (

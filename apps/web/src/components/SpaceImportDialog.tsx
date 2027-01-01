@@ -54,7 +54,7 @@ export function SpaceImportDialog({
 }: {
   navigation?: ContentSummary['navigation']
   onClose: () => void
-  onApplied: (result: SpaceImportApplyResult) => void
+  onApplied: (result: SpaceImportApplyResult, plan: SpaceImportPlan) => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const copyButton = useRef<HTMLButtonElement>(null)
@@ -107,6 +107,38 @@ export function SpaceImportDialog({
     []
   )
 
+  useEffect(() => {
+    const element = dialog.current
+    if (!element) return
+    let backdropPointer = false
+    // Клики по внутренним отступам окна тоже приходят с target === element.
+    const isBackdrop = (event: MouseEvent) => {
+      if (event.target !== element) return false
+      const box = element.getBoundingClientRect()
+      return (
+        event.clientX < box.left ||
+        event.clientX > box.right ||
+        event.clientY < box.top ||
+        event.clientY > box.bottom
+      )
+    }
+    const handlePointerDown = (event: PointerEvent) => {
+      backdropPointer = isBackdrop(event)
+    }
+    const handleBackdropClick = (event: MouseEvent) => {
+      if (backdropPointer && isBackdrop(event) && !request.current) {
+        onClose()
+      }
+      backdropPointer = false
+    }
+    element.addEventListener('pointerdown', handlePointerDown)
+    element.addEventListener('click', handleBackdropClick)
+    return () => {
+      element.removeEventListener('pointerdown', handlePointerDown)
+      element.removeEventListener('click', handleBackdropClick)
+    }
+  }, [onClose])
+
   async function copyPrompt() {
     try {
       await navigator.clipboard.writeText(prompt)
@@ -134,7 +166,7 @@ export function SpaceImportDialog({
       )
       if (controller.signal.aborted) return
       dialog.current?.close()
-      onApplied(result)
+      onApplied(result, parsed.plan)
     } catch (error) {
       if (!controller.signal.aborted) {
         if (error instanceof SpaceImportPartialError) {
@@ -172,7 +204,23 @@ export function SpaceImportDialog({
           void submit()
         }}
       >
-        <h2 id={titleId}>Настройка страниц с ИИ</h2>
+        <header className='space-import-head'>
+          <h2 id={titleId}>Настройка страниц с ИИ</h2>
+          <button
+            type='button'
+            className='space-import-close'
+            aria-label='Закрыть'
+            disabled={busy}
+            onClick={onClose}
+          >
+            <svg viewBox='0 0 256 256' aria-hidden='true'>
+              <path
+                d='M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z'
+                fill='currentColor'
+              />
+            </svg>
+          </button>
+        </header>
         <p id={descriptionId} className='space-import-lead'>
           Скопируйте промпт и опишите ИИ нужные разделы и страницы. Вставьте
           блок кода JSON из ответа.

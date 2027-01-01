@@ -3,7 +3,9 @@
     min-height: 36px;
   }
 
-  .study-ratings kbd {
+  .study-ratings kbd,
+  .flashcard-hint-area kbd,
+  .study-undo kbd {
     display: none;
   }
 }

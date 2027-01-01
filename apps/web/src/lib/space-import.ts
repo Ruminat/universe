@@ -46,6 +46,8 @@ export type SpaceImportApplyResult = {
   pagesSaved: number
   pagesDeleted: number
   sectionsDeleted: number
+  createdPageIds: string[]
+  updatedPageIds: string[]
   firstPageId?: string
 }
 
@@ -54,6 +56,8 @@ export type SpaceImportProgress = {
   savedPages: Set<number>
   deletedPages: Set<string>
   deletedSections: Set<string>
+  createdPageIds: string[]
+  updatedPageIds: string[]
   firstPageId?: string
 }
 
@@ -62,7 +66,9 @@ export function createSpaceImportProgress(): SpaceImportProgress {
     savedSections: new Set(),
     savedPages: new Set(),
     deletedPages: new Set(),
-    deletedSections: new Set()
+    deletedSections: new Set(),
+    createdPageIds: [],
+    updatedPageIds: []
   }
 }
 
@@ -521,16 +527,19 @@ ${currentBlock}Пример ответа:
 Задача и пожелания: `
 }
 
-async function readReturnedId(response: Response): Promise<string | undefined> {
+async function readSavedPage(
+  response: Response
+): Promise<{ id?: string; created?: boolean }> {
   try {
     const data: unknown = await response.json()
-    if (isRecord(data) && typeof data.id === 'string' && data.id) {
-      return data.id
+    if (!isRecord(data)) return {}
+    return {
+      ...(typeof data.id === 'string' && data.id ? { id: data.id } : {}),
+      ...(typeof data.created === 'boolean' ? { created: data.created } : {})
     }
   } catch {
-    // Ignore non-JSON bodies; caller falls back to the input ID.
+    return {}
   }
-  return undefined
 }
 
 export async function applySpaceImport(
@@ -545,6 +554,8 @@ export async function applySpaceImport(
     pagesSaved: progress.savedPages.size,
     pagesDeleted: progress.deletedPages.size,
     sectionsDeleted: progress.deletedSections.size,
+    createdPageIds: [...progress.createdPageIds],
+    updatedPageIds: [...progress.updatedPageIds],
     ...(progress.firstPageId !== undefined
       ? { firstPageId: progress.firstPageId }
       : {})
@@ -597,8 +608,14 @@ export async function applySpaceImport(
         body: JSON.stringify(body),
         signal
       })
-      const savedId = (await readReturnedId(response)) ?? page.id
-      if (!progress.firstPageId && savedId) progress.firstPageId = savedId
+      const saved = await readSavedPage(response)
+      const savedId = saved.id ?? page.id
+      if (savedId) {
+        if (saved.created === true) {
+          progress.createdPageIds.push(savedId)
+          if (!progress.firstPageId) progress.firstPageId = savedId
+        } else progress.updatedPageIds.push(savedId)
+      }
       progress.savedPages.add(i)
     }
 

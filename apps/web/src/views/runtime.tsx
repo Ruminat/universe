@@ -2,25 +2,18 @@ import { Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import { loginDestination } from '../../../api/login/account.js'
 import { clearCardAppearanceCache } from '../lib/card-appearance'
-import {
-  currentContentSummary,
-  invalidateContentSummary,
-  lastConfirmedContentSummary,
-  type ContentSummary,
-  type Page
-} from '../lib/content-cache'
+import { lastConfirmedContentSummary, type Page } from '../lib/content-cache'
 import { SESSION_ENDED, SESSION_STARTED } from '../lib/private-api'
-import { norm } from '../lib/search'
 import {
   currentSectionPath,
   installSectionNavigation
 } from '../lib/section-navigation'
-import { homeSpacePage, parseSpacePageId } from '../lib/space-navigation'
-import { clearToasts, showToast } from '../lib/toast'
-import { renderView } from './card-renderer'
+import { parseSpacePageId } from '../lib/space-navigation'
+import { clearToasts } from '../lib/toast'
 import { isPage, pageContentVersion, type ContentView } from './page-views'
 import { mountSectionPage } from './section-page-mount'
 import { installSettingsDrawer } from './settings-drawer'
+import { finishSpaceImportApplied } from './space-import-applied'
 import { mountSpacePage } from './space-page-mount'
 
 const SpaceImportDialog = lazy(() =>
@@ -30,6 +23,7 @@ const SpaceImportDialog = lazy(() =>
 )
 
 export { pageContentVersion }
+export { indexView } from './space-page-indexer'
 
 function installAiSetupTrigger() {
   const trigger = document.querySelector<HTMLButtonElement>(
@@ -59,17 +53,15 @@ function installAiSetupTrigger() {
         <SpaceImportDialog
           navigation={summary?.navigation}
           onClose={close}
-          onApplied={() => {
+          onApplied={(result, plan) => {
             close()
             if (epoch !== sessionEpoch) return
-            showToast('Страницы обновлены')
-            invalidateContentSummary()
-            void currentContentSummary(AbortSignal.timeout(8_000))
-              .catch(() => undefined)
-              .then(() => {
-                if (epoch !== sessionEpoch) return
-                document.dispatchEvent(new Event('universe:space-imported'))
-              })
+            void finishSpaceImportApplied({
+              result,
+              plan,
+              previous: summary,
+              isCurrentSession: () => epoch === sessionEpoch
+            })
           }}
         />
       </Suspense>
@@ -83,56 +75,6 @@ function installAiSetupTrigger() {
     close()
   })
   document.addEventListener('universe:conceal', close)
-}
-
-function extractBodyText(root: Element | null) {
-  if (!root) return ''
-  const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-  const parts: string[] = []
-  for (let node = walker.nextNode(); node; node = walker.nextNode())
-    parts.push(node.textContent ?? '')
-  return parts.join(' ').replace(/\s+/g, ' ').trim()
-}
-
-export async function indexView(
-  path: string,
-  label: string,
-  summary: ContentSummary | undefined,
-  signal: AbortSignal
-) {
-  const spacePageId =
-    path === '/' ? homeSpacePage(summary)?.id : parseSpacePageId(path)
-  if (!spacePageId) return []
-  const { default: SpacePage, loadSpacePage } = await import('./SpacePage')
-  const page = await loadSpacePage(spacePageId, signal)
-  if (!page) return []
-  const container = document.createElement('main')
-  const root = createRoot(container)
-  try {
-    renderView(root, <SpacePage page={page} />)
-    const title = page.title || label
-    const description = page.description?.trim() ?? ''
-    const text = extractBodyText(container.querySelector('.space-page'))
-    const sectionTitle = page.sectionId
-      ? summary?.navigation?.sections.find((s) => s.id === page.sectionId)
-          ?.title
-      : undefined
-    const pageLabel = sectionTitle || title
-    return [
-      {
-        href: path,
-        page: pageLabel,
-        path: [],
-        title,
-        summary: description,
-        text,
-        item: false,
-        hay: norm(`${pageLabel} ${title} ${description} ${text}`)
-      }
-    ]
-  } finally {
-    root.unmount()
-  }
 }
 
 export function mountContent() {

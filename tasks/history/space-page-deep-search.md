@@ -1,14 +1,14 @@
 # Глубокий поиск по карточкам и пунктам на Space-страницах
 
-Статус: открыта
+Статус: закрыта
 
 Сейчас поиск индексирует Space-страницу как один плоский блок текста со ссылкой на корень страницы. При клике по результату пользователь попадает в начало страницы со свёрнутыми карточками, а если он уже на этой странице — ничего видимого не происходит.
 
 ## Что сделать
 
-- В `indexView()` ([apps/web/src/views/runtime.tsx](../apps/web/src/views/runtime.tsx)) использовать `indexDocument()` из [apps/web/src/lib/search.ts](../apps/web/src/lib/search.ts) для индексации карточек `<Fold>`, вложенных подразделов и пунктов `li` на Space-страницах со ссылками `#find=<id>[/<номер>]`.
+- В `indexView()` ([apps/web/src/views/runtime.tsx](../../apps/web/src/views/runtime.tsx)) использовать `indexDocument()` из [apps/web/src/lib/search.ts](../../apps/web/src/lib/search.ts) для индексации карточек `<Fold>`, вложенных подразделов и пунктов `li` на Space-страницах со ссылками `#find=<id>[/<номер>]`.
 - Убедиться, что контейнер рендера Space-страницы совместим с `indexDocument()` (наличие `<main>` и `data-fold`), а для вводного текста вне карточек сохранить запасную запись на уровень страницы.
-- Проверить совместную работу с раскрытием и подсветкой цели в [apps/web/src/layouts/fold-dom.ts](../apps/web/src/layouts/fold-dom.ts).
+- Проверить совместную работу с раскрытием и подсветкой цели в [apps/web/src/layouts/fold-dom.ts](../../apps/web/src/layouts/fold-dom.ts).
 
 ## Критерии приёмки
 
