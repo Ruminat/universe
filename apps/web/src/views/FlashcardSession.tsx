@@ -1,4 +1,5 @@
 import type { StudyMode } from '../lib/flashcard-storage'
+import type { FlashcardActivity } from '../lib/flashcard-activity-api'
 import { useRef, type MouseEvent, type ReactNode, type RefObject } from 'react'
 import {
   dateLabel,
@@ -35,6 +36,12 @@ export function FlashcardSession({
   remaining,
   skipped,
   answers,
+  activity,
+  activityStatus,
+  activityPending,
+  studyRoundId,
+  roundId,
+  shownRewards,
   data,
   revealed,
   hintShown,
@@ -69,6 +76,12 @@ export function FlashcardSession({
   remaining: number
   skipped: number
   answers: Answer[]
+  activity?: FlashcardActivity | { started: false } | undefined
+  activityStatus?: 'loading' | 'ready' | 'error'
+  activityPending?: boolean
+  studyRoundId: string | undefined
+  roundId?: string | undefined
+  shownRewards: RefObject<Set<string>>
   data: FlashcardStudy
   revealed: boolean
   hintShown: boolean
@@ -99,8 +112,15 @@ export function FlashcardSession({
 }) {
   const practice = mode === 'practice'
   const controls = useRef<HTMLDivElement>(null)
+  const celebrated = useRef<string | undefined>(undefined)
   const done = answers.length
   const finished = !card && remaining === 0 && done > 0
+  const confirmedActivity = activity?.started ? activity : undefined
+  const confirmedToday = confirmedActivity?.days.find(
+    (day) => day.date === confirmedActivity.localDate
+  )
+  const dayAcknowledged =
+    done === 1 && !activityPending && !!confirmedToday?.answers
   const showProgress = card !== undefined || remaining > 0 || finished
   const schedule = finished ? finishSchedule : data
   const nextReview = !practice && complete && schedule?.nextDueAt && (
@@ -163,7 +183,12 @@ export function FlashcardSession({
               max={Math.max(1, done + remaining)}
               aria-label='Прогресс занятия'
             />
-            <FlashcardCheer answers={answers} />
+            {!finished &&
+              (dayAcknowledged ? (
+                <output className='study-cheer'>Сегодня засчитано</output>
+              ) : (
+                <FlashcardCheer answers={answers} />
+              ))}
             {!finished && (
               <span className='study-remaining'>Осталось · {remaining}</span>
             )}
@@ -268,13 +293,28 @@ export function FlashcardSession({
         </>
       ) : finished ? (
         <FlashcardFinish
+          key={studyRoundId}
           answers={answers}
+          celebrated={celebrated}
+          studyRoundId={studyRoundId}
+          roundId={roundId}
+          shownRewards={shownRewards}
+          activity={confirmedActivity}
+          activityError={activityStatus === 'error'}
+          activityPending={!!activityPending}
+          activityStarted={data.activity?.started === true}
           skipped={skipped}
           mode={mode}
           practiceCount={Math.min(practiceBatch, data.total - data.newCount)}
           onPractice={onPractice}
           complete={complete}
           status={
+            <>
+              {checking}
+              {saving}
+            </>
+          }
+          scheduleDetails={
             <>
               {practice && <p>Расписание не изменилось</p>}
               {complete && finishSchedule && !skipped && (
@@ -285,8 +325,6 @@ export function FlashcardSession({
                 </p>
               )}
               {nextReview}
-              {checking}
-              {saving}
             </>
           }
           undoButton={undoButton}

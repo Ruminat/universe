@@ -11,6 +11,7 @@ import (
 	"io"
 	"mime"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	"sync"
@@ -34,10 +35,11 @@ type universeAPI struct {
 	db                                  *storage.Universe
 	sessions                            *sessionAuth
 	userRate, agentEntryRate, agentRate requestLimiter
+	flashcardActivity                   string
 }
 
 func registerUniverseAPI(mux *http.ServeMux, db *storage.Universe, sessions *sessionAuth, vaultKey cipher.AEAD) {
-	api := &universeAPI{db: db, sessions: sessions}
+	api := &universeAPI{db: db, sessions: sessions, flashcardActivity: strings.TrimSpace(os.Getenv("UNIVERSE_FLASHCARD_ACTIVITY"))}
 	mux.HandleFunc("GET /internal/v1/mcp-grant", requestTimeout(api.mcpGrant, 5*time.Second))
 	mux.Handle("/api/state", api.authenticate(false, make(chan struct{}, 8), databaseState(db)))
 	for _, cfg := range []struct {
@@ -88,6 +90,8 @@ func registerUniverseAPI(mux *http.ServeMux, db *storage.Universe, sessions *ses
 			routes.HandleFunc("DELETE /cards/{kind}/{id}", databaseVault(db, vaultKey))
 			routes.HandleFunc("GET /flashcards", api.listFlashcards)
 			routes.HandleFunc("GET /flashcards/study", api.studyFlashcards)
+			routes.HandleFunc("GET /flashcards/activity", api.getFlashcardActivity)
+			routes.HandleFunc("PUT /flashcards/activity/zone", api.setFlashcardActivityZone)
 			routes.HandleFunc("POST /flashcards/import", api.importFlashcards)
 			routes.HandleFunc("POST /flashcards/page", api.enableFlashcardsPage)
 			routes.HandleFunc("DELETE /flashcards/{id}", api.deleteFlashcard)

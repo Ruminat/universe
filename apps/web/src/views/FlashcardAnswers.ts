@@ -36,29 +36,39 @@ export function answerCheer(answers: Answer[]) {
   if (last?.rating !== 'remember') return undefined
   const streak = currentStreak(answers)
   if (streak % milestoneStep === 0)
-    return { text: `Серия · ${streak}`, milestone: true }
+    return { text: `Помню подряд · ${streak}`, milestone: true }
   const previous = answers.slice(0, -1).findLast(({ id }) => id === last.id)
   if (previous?.rating === 'again')
     return { text: 'Вспомнилось!', milestone: false }
   if (streak >= visibleStreak)
-    return { text: `Серия · ${streak}`, milestone: false }
+    return { text: `Помню подряд · ${streak}`, milestone: false }
   return undefined
 }
-
-const praises = ['Отличная работа', 'Дело сделано', 'Так держать', 'Есть!']
 
 export function sessionResult(answers: Answer[]) {
   const total = answers.length
   const remembered = answers.filter(
     ({ rating }) => rating === 'remember'
   ).length
+  const recovered = recoveredCards(answers)
+  const perfect = total > 0 && remembered === total
+  const strong = remembered >= 4 && remembered * 5 >= total * 4
+  const praise = perfect
+    ? 'Вот это раунд!'
+    : strong
+      ? 'Ого, почти всё вспомнили!'
+      : recovered > 0
+        ? 'А вот и вспомнилось!'
+        : remembered > 0
+          ? 'Есть, вспомнили!'
+          : 'Вы дошли до конца!'
   return {
+    remembered,
     percent: total ? Math.round((remembered / total) * 100) : 0,
     best: bestStreak(answers),
-    recovered: recoveredCards(answers),
-    praise:
-      total >= milestoneStep && remembered === total
-        ? 'Ни одной осечки'
-        : praises[total % praises.length]
+    recovered,
+    praise,
+    perfect,
+    highlight: perfect || strong
   }
 }

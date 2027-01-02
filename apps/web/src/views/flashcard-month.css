@@ -1,0 +1,134 @@
+/* Один тёплый тон: чем больше карточек за день, тем светлее клетка. */
+.flashcard-month {
+  --day: 26px;
+  --cell: 17px;
+  --level-0: var(--border);
+  --clay: color-mix(in srgb, var(--danger) 40%, var(--tok-orange));
+  --level-1: color-mix(in srgb, var(--clay) 38%, var(--panel));
+  --level-2: color-mix(in srgb, var(--clay) 66%, var(--panel));
+  --level-3: color-mix(in srgb, var(--danger) 16%, var(--tok-orange));
+  --level-4: color-mix(in srgb, var(--tok-orange) 62%, var(--bright));
+  grid-area: month;
+  min-width: 0;
+  width: calc(7 * var(--day));
+  max-width: 100%;
+  justify-self: center;
+}
+
+.flashcard-month__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: '';
+}
+
+/* Список перекрывает общий вид кнопок страницы Flashcards. */
+.flashcard-month__grid .flashcard-month__day {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  height: var(--day);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  place-items: center;
+  cursor: pointer;
+}
+
+.flashcard-month__day::before {
+  content: '';
+  width: var(--cell);
+  height: var(--cell);
+  border-radius: 4px;
+  background: var(--level-0);
+}
+
+.flashcard-month [data-level='1'] {
+  --level-0: var(--level-1);
+}
+
+.flashcard-month [data-level='2'] {
+  --level-0: var(--level-2);
+}
+
+.flashcard-month [data-level='3'] {
+  --level-0: var(--level-3);
+}
+
+.flashcard-month [data-level='4'] {
+  --level-0: var(--level-4);
+}
+
+/* Дни вне учёта и будущие даты только намечены. */
+.flashcard-month__day:is(
+    [data-state='untracked'],
+    [data-state='blank']
+  )::before {
+  background: color-mix(in srgb, var(--border) 45%, var(--panel));
+}
+
+.flashcard-month__day[data-state='syncing']::before {
+  background: color-mix(in srgb, var(--tok-blue) 55%, var(--panel));
+}
+
+.flashcard-month__day[data-inspected='true']::before {
+  filter: brightness(1.25);
+}
+
+/* Сегодняшний день отмечен точкой. */
+.flashcard-month__day[aria-current='date']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 5px;
+  height: 5px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--bright);
+}
+
+.flashcard-month__day:is([data-level='3'], [data-level='4'])::after {
+  background: var(--on-accent);
+}
+
+.flashcard-month__detail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.flashcard-month__selection {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flashcard-month__day[data-state='active']::before {
+    animation: flashcard-day-in 0.3s ease-out calc(var(--order) * 12ms)
+      backwards;
+  }
+}
+
+@keyframes flashcard-day-in {
+  from {
+    background: var(--border);
+  }
+}
+
+@media (pointer: coarse) {
+  .flashcard-month {
+    --day: 32px;
+    --cell: 18px;
+  }
+}

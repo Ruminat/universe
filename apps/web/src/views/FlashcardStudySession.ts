@@ -54,6 +54,23 @@ type Action =
   | { type: 'restore' }
 
 type LastReview = { intent: Intent; before: ReturnType<typeof scheduledStudy> }
+type Round = { id: string; size: number; tracked: boolean }
+
+function beginRound(
+  study: FlashcardStudy,
+  practice: boolean,
+  newLimit: number
+): Round | undefined {
+  const size =
+    study.items.length - (practice ? 0 : Math.max(0, study.newCount - newLimit))
+  return size > 0
+    ? {
+        id: crypto.randomUUID(),
+        size,
+        tracked: study.activity?.started === true
+      }
+    : undefined
+}
 
 function reconcileDeleted(previous: LastReview | undefined, card: ReviewCard) {
   if (!previous || previous.intent.id === card.id) return undefined
@@ -75,6 +92,7 @@ export function useFlashcardStudySession(initial: FlashcardStudy) {
   const [mode, setMode] = useState<StudyMode>('plan')
   const practice = mode === 'practice'
   const [newRemaining, setNewRemaining] = useState(newBatch)
+  const [round, setRound] = useState<Round>()
   const [catalogDeck, setCatalogDeck] = useState(catalogDeckFromURL)
   const catalogOrigin = useRef(catalogOriginFromHistory(catalogDeck))
   const catalogDeletes = useRef(new Set<Promise<Response>>())
@@ -95,6 +113,8 @@ export function useFlashcardStudySession(initial: FlashcardStudy) {
   const [restoring, setRestoring] = useState<{
     card: ReviewCard
     revision: number
+    key: string
+    practice: boolean
   }>()
   const [answers, setAnswers] = useState<Answer[]>([])
   const [finishSchedule, setFinishSchedule] = useState<{
@@ -215,8 +235,13 @@ export function useFlashcardStudySession(initial: FlashcardStudy) {
     })
     signal.throwIfAborted()
     setMode(nextMode)
-    setNewRemaining(
+    const newLimit =
       nextMode === 'review' ? 0 : selected === today ? newBatch : Infinity
+    setNewRemaining(newLimit)
+    setRound(
+      selected === undefined
+        ? undefined
+        : beginRound(result, nextMode === 'practice', newLimit)
     )
     setAnswers([])
     setLast(undefined)
@@ -251,6 +276,7 @@ export function useFlashcardStudySession(initial: FlashcardStudy) {
   function continueNew() {
     setMode('plan')
     setNewRemaining(newBatch)
+    setRound(beginRound(data, false, newBatch))
     setLast(undefined)
     setHintShown(false)
     focusCard()
@@ -358,7 +384,7 @@ export function useFlashcardStudySession(initial: FlashcardStudy) {
     const discard = (snapshot: LastReview['before']) => ({
       ...snapshot,
       items: snapshot.items.filter((item) => item.id !== removed.id),
-      due: Math.max(0, snapshot.due - 1),
+      due: practice ? snapshot.due : Math.max(0, snapshot.due - 1),
       newCount: Math.max(0, snapshot.newCount - Number(isNew(removed)))
     })
     setData(discard)
@@ -412,7 +438,8 @@ export function useFlashcardStudySession(initial: FlashcardStudy) {
       setRevealed(last.intent.revealed)
       setHintShown(false)
     }
-    if (practice) {
+    const recordedPractice = last.intent.mode === 'practice'
+    if (practice && !recordedPractice) {
       setAction(undefined)
       restoreAnswer()
       focusCard()
@@ -420,19 +447,32 @@ export function useFlashcardStudySession(initial: FlashcardStudy) {
     }
     const operation: Undo = intent ?? {
       id: previous.id,
-      revision: previous.revision + 1,
+      revision: previous.revision + Number(!recordedPractice),
       rating: 'undo',
       key: crypto.randomUUID(),
-      reviewKey: last.intent.key
+      reviewKey: last.intent.key,
+      ...(recordedPractice
+        ? { mode: 'practice' as const }
+        : last.intent.round
+          ? { activityUndo: true as const }
+          : {})
     }
     void run(
       { type: 'undo', intent: operation },
       async (signal) => {
         const local = await reviews.cancelUnsent(operation.reviewKey)
-        if (!local && !reviews.enqueue(operation)) {
-          const saved = await reviews.sendDirect(operation)
+        const queued = !local && reviews.enqueue(operation)
+        if (!local && !queued) {
+          const result = await reviews.sendDirectResult(operation)
           signal.throwIfAborted()
-          if (!saved) {
+          if (result === 'undone-deleted') {
+            setLast(undefined)
+            setAnswers((current) => current.slice(0, -1))
+            showToast('Ответ отменён. Карточка уже удалена.')
+            focusCard(signal)
+            return
+          }
+          if (result !== 'saved') {
             setLast(undefined)
             showToast('Оценка изменилась на другом устройстве.')
             return
@@ -440,8 +480,20 @@ export function useFlashcardStudySession(initial: FlashcardStudy) {
         }
         signal.throwIfAborted()
         restoreAnswer()
-        if (!local)
-          setRestoring({ card: previous, revision: operation.revision + 1 })
+        if (!local && !recordedPractice)
+          setRestoring({
+            card: previous,
+            revision: operation.revision + 1,
+            key: operation.key,
+            practice: false
+          })
+        else if (queued)
+          setRestoring({
+            card: previous,
+            revision: operation.revision,
+            key: operation.key,
+            practice: true
+          })
         focusCard(signal)
       },
       'Не удалось подтвердить отмену оценки. Повторите попытку.'
@@ -450,7 +502,27 @@ export function useFlashcardStudySession(initial: FlashcardStudy) {
 
   function confirmUndo() {
     if (!restoring || deck === undefined) return
-    const { card: previous, revision } = restoring
+    const { card: previous, revision, key } = restoring
+    if (sync.deletedUndoKeys?.includes(key)) {
+      setRestoring(undefined)
+      discardFromQueue(previous)
+      showToast('Ответ отменён. Карточка уже удалена.')
+      focusCard()
+      return
+    }
+    if (restoring.practice) {
+      setRestoring(undefined)
+      if (!sync.savedUndoKeys?.includes(key)) {
+        discardFromQueue(previous)
+        showToast(
+          sync.failedUndoKeys?.includes(key)
+            ? 'Не удалось отменить тренировочный ответ.'
+            : 'Не удалось подтвердить отмену тренировочного ответа.'
+        )
+        focusCard()
+      }
+      return
+    }
     const revealFocused = revealButton.current === document.activeElement
     void run(
       { type: 'restore' },
@@ -521,9 +593,15 @@ export function useFlashcardStudySession(initial: FlashcardStudy) {
       revision: card.revision,
       rating,
       revealed,
-      key: crypto.randomUUID()
+      key: crypto.randomUUID(),
+      ...(round?.tracked && {
+        answeredAt: new Date().toISOString(),
+        round: round.id,
+        ...(remaining === 1 && { roundSize: round.size }),
+        ...(practice && { mode: 'practice' as const })
+      })
     }
-    if (practice) advance(intent)
+    if (practice && !round?.tracked) advance(intent)
     else submit(intent)
   }
 
@@ -681,6 +759,8 @@ export function useFlashcardStudySession(initial: FlashcardStudy) {
     data,
     last,
     answers,
+    studyRoundId: round?.id,
+    roundId: round?.tracked ? round.id : undefined,
     revealed,
     hintShown,
     toggleHint,

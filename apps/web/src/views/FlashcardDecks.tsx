@@ -1,7 +1,7 @@
 import { formatFlashcardCount } from '../lib/flashcard-import'
 import type { StudyMode } from '../lib/flashcard-storage'
 import { FlashcardModes } from './FlashcardModes'
-import type { RefObject } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import {
   dateLabel,
   newBatch,
@@ -84,6 +84,7 @@ export function FlashcardDecks({
   busy,
   loadingDeck,
   syncPending,
+  activityDiary,
   decksHeading,
   onSelect,
   onCatalog,
@@ -95,6 +96,7 @@ export function FlashcardDecks({
   busy: boolean
   loadingDeck: { deck: string | undefined } | undefined
   syncPending: number
+  activityDiary?: ReactNode
   decksHeading: RefObject<HTMLHeadingElement | null>
   onSelect: (selected: string, mode: StudyMode) => void
   onCatalog: (deck: string, href: string) => void
@@ -133,6 +135,7 @@ export function FlashcardDecks({
           </div>
         </div>
       )}
+      {activityDiary}
       <div className='study-header'>
         <div className='study-header-row'>
           <h2 ref={decksHeading} tabIndex={-1}>

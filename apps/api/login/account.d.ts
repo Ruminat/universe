@@ -8,6 +8,7 @@ type Account = {
   googleEnabled?: boolean
 }
 export function loginDestination(hash: string, origin: string): URL
+export function clearFlashcardQueue(userId?: string): void
 export function notifySignedIn(account: Account): void
 export function notifySignedOut(account: Account): void
 export type LogoutAction = 'logout' | 'logout-all'

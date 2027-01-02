@@ -36,6 +36,10 @@ export default defineConfig({
             pattern: '/__ui/vault-editors',
             entrypoint: './src/ui-stand/vault-editors.astro'
           })
+          injectRoute({
+            pattern: '/__ui/flashcards-rewards',
+            entrypoint: './src/ui-stand/flashcards-rewards.astro'
+          })
         }
       }
     }

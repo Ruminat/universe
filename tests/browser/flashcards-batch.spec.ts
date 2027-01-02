@@ -61,6 +61,7 @@ test('Fast answers behind an in-flight save sync together without a counter', as
     { key: expect.any(String), id: 2, revision: 3, rating: 'again' },
     { key: expect.any(String), id: 3, revision: 0, rating: 'remember' }
   ])
+  await page.getByText('Подробности занятия').click()
   await expect(page.getByText(/Следующее повторение/)).toBeVisible()
   expect(single).toBe(1)
 })

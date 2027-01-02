@@ -58,6 +58,7 @@ test.describe('desktop', () => {
     await expect(
       page.getByRole('heading', { name: 'Занятие завершено' })
     ).toBeVisible()
+    await page.getByText('Подробности занятия').click()
     await expect(page.getByText(/Следующее повторение/)).toBeVisible()
     expect(ratings).toEqual([
       { revision: 0, rating: 'remember' },

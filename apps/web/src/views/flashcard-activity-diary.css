@@ -1,0 +1,205 @@
+.flashcard-diary {
+  position: relative;
+  container-type: inline-size;
+  min-width: 0;
+  padding: 12px 14px 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.flashcard-diary-body {
+  display: grid;
+  column-gap: 24px;
+  grid-template:
+    'streak'
+    'month'
+    'failed'
+    'history' / minmax(0, 1fr);
+}
+
+.flashcard-diary-body > .flashcard-month {
+  margin-top: 4px;
+}
+
+@container (min-width: 480px) {
+  .flashcard-diary-body {
+    grid-template:
+      'streak month'
+      'failed failed'
+      'history history' / minmax(0, 1fr) auto;
+  }
+
+  .flashcard-diary-body > .flashcard-streak {
+    align-self: center;
+  }
+
+  .flashcard-diary-body > .flashcard-month {
+    margin-top: 0;
+  }
+}
+
+.flashcard-diary :is(h2, h3, h4, p, dl, dd) {
+  margin: 0;
+}
+
+.flashcard-diary-months,
+.flashcard-diary-failed {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.flashcard-diary-failed {
+  grid-area: failed;
+  flex-wrap: wrap;
+}
+
+.flashcard-diary-months {
+  justify-content: space-between;
+  color: var(--bright);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.flashcard-diary-months span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.flashcard-diary-months span::first-letter {
+  text-transform: uppercase;
+}
+
+.flashcard-diary .flashcard-diary-months button {
+  flex: none;
+  width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.flashcard-diary .flashcard-diary-months button[aria-disabled='true'] {
+  color: var(--guide);
+  cursor: default;
+}
+
+.flashcard-diary-goal,
+.flashcard-diary-goal-target {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.flashcard-diary-goal-target {
+  gap: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.flashcard-diary-goal-track {
+  flex: 1;
+  max-width: 240px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--guide);
+}
+
+.flashcard-diary-goal-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tok-orange);
+}
+
+.flashcard-diary .flashcard-award-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--tok-yellow);
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.flashcard-diary .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.flashcard-diary h3 {
+  color: var(--bright);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.flashcard-diary h4 {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.flashcard-diary-body > details {
+  grid-area: history;
+  min-width: 0;
+}
+
+.flashcard-diary summary {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  min-height: 32px;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.flashcard-diary summary::-webkit-details-marker {
+  display: none;
+}
+
+.flashcard-diary-detail,
+.flashcard-diary-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.flashcard-diary-detail {
+  gap: 12px;
+  padding-block: 2px 6px;
+}
+
+.flashcard-diary-facts,
+.flashcard-diary-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  list-style: none;
+}
+
+.flashcard-diary-facts div,
+.flashcard-diary-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 8px;
+}
+
+.flashcard-diary-facts dt {
+  color: var(--muted);
+}

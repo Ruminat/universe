@@ -1,0 +1,29 @@
+.study-time-zone-slot:empty {
+  display: none;
+}
+
+.study-time-zone-settings {
+  display: grid;
+  gap: 6px;
+}
+
+.study-time-zone-settings label {
+  color: var(--bright);
+  font-weight: 500;
+}
+
+.study-time-zone-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.study-time-zone-controls .input {
+  flex: 1 1 180px;
+  min-width: 0;
+  font-size: 16px;
+}
+
+.study-time-zone-settings output:empty {
+  display: none;
+}

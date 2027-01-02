@@ -1,0 +1,105 @@
+.rewards-stand {
+  display: grid;
+  gap: 14px;
+  max-width: 480px;
+  margin-inline: auto;
+  padding: 18px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.rewards-stand :is(h1, h2, p, dl, dd) {
+  margin: 0;
+}
+.rewards-stand h1 {
+  font-size: 22px;
+  color: var(--bright);
+}
+.rewards-stand h2 {
+  font-size: 17px;
+  color: var(--bright);
+}
+
+.rewards-scenarios,
+.rewards-header,
+.rewards-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rewards-header {
+  justify-content: space-between;
+}
+
+.rewards-stand button:not(:where(.flashcards button)) {
+  min-height: 36px;
+  border: 1px solid var(--guide);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.rewards-stand .chip {
+  font-size: 12px;
+}
+.rewards-stand .chip[aria-pressed='true'] {
+  border-color: var(--focus);
+}
+.rewards-stand .rewards-primary {
+  background: var(--focus);
+  color: var(--on-accent);
+  border-color: var(--focus);
+  font-weight: 500;
+}
+
+.rewards-panel {
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  border-radius: 12px;
+  padding: clamp(10px, 4vw, 18px);
+  min-width: 0;
+}
+
+.rewards-status {
+  color: var(--bright);
+  font-size: 14px;
+}
+.rewards-panel summary {
+  cursor: pointer;
+  min-height: 36px;
+  padding-block: 7px;
+  font-size: 14px;
+}
+.rewards-history {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.rewards-history div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.rewards-history dt {
+  color: var(--muted);
+}
+
+.rewards-study {
+  text-align: center;
+  justify-items: center;
+}
+.rewards-study .rewards-word {
+  padding: 18px 0;
+  color: var(--bright);
+  font-size: 24px;
+}
+.rewards-feedback {
+  min-height: 3em;
+  font-size: 14px;
+}

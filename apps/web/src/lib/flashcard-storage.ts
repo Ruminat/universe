@@ -1,16 +1,20 @@
-import { accountStorageKey } from './private-api'
+import { verifiedAccountStorageKey } from './private-api'
 
 const namespace = 'universe:flashcards:v1'
+export const flashcardUndoReceiptPrefix = 'undo-receipt:'
 
 export function reviewScope() {
-  const key = accountStorageKey(namespace)
+  const key = verifiedAccountStorageKey(namespace)
   return key === namespace ? undefined : key
 }
 
 export function hasPendingReviews(scope: string) {
   try {
-    return Object.keys(localStorage).some((key) =>
-      key.startsWith(scope + ':review:')
+    return Object.keys(localStorage).some(
+      (key) =>
+        (key.startsWith(scope + ':review:') ||
+          key.startsWith(scope + ':review2:')) &&
+        !localStorage.getItem(key)?.startsWith(flashcardUndoReceiptPrefix)
     )
   } catch {
     return false

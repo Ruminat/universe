@@ -5,6 +5,7 @@ import {
   type ContentStore
 } from './content-store'
 import {
+  clearFlashcardQueue,
   notifySignedOut,
   revokeSession,
   type LogoutAction
@@ -78,6 +79,18 @@ let sessionEpoch = 0
 let recheckSession = false
 let pendingLogout: Promise<void> | undefined
 let expectedSession: PrivateSession | undefined
+let lastVerifiedFlashcardAccount:
+  { userId: string; context: string } | undefined
+
+function clearSignedOutFlashcards(generation: string | undefined) {
+  const retired = lastVerifiedFlashcardAccount
+  if (!retired || !generation || generation.startsWith('login.')) return
+  const separator = generation.indexOf(':')
+  if (separator < 0 || generation.slice(separator + 1) !== retired.context)
+    return
+  clearFlashcardQueue(retired.userId)
+  lastVerifiedFlashcardAccount = undefined
+}
 
 function requireSessionCheck() {
   sessionEpoch++
@@ -134,7 +147,10 @@ export function startVerifiedSession(verified: PrivateSession) {
 
 if (typeof window !== 'undefined') {
   window.addEventListener('pageshow', (event) => {
-    if (event.persisted) requireSessionCheck()
+    if (event.persisted) {
+      clearSignedOutFlashcards(sessionGeneration())
+      requireSessionCheck()
+    }
     suspended = false
     const retired = sessionGeneration()?.split(':')[1]
     if (retired) void clearSessionContentStore(retired).catch(() => {})
@@ -151,8 +167,10 @@ if (typeof window !== 'undefined') {
     if (
       event.key === SESSION_STORAGE_KEY &&
       event.newValue === sessionGeneration()
-    )
+    ) {
+      clearSignedOutFlashcards(event.newValue)
       endSession()
+    }
   })
 }
 
@@ -173,6 +191,7 @@ export async function privateSession(): Promise<PrivateSession> {
   }
   if (ended) throw new PrivateAPIError(401)
   if (session && pinnedGeneration !== sessionGeneration()) {
+    clearSignedOutFlashcards(sessionGeneration())
     endSession()
     throw new PrivateAPIError(401)
   }
@@ -216,6 +235,11 @@ export async function privateSession(): Promise<PrivateSession> {
     expectedSession = undefined
     recheckSession = false
     session ??= current
+    if (current.userId && current.context)
+      lastVerifiedFlashcardAccount = {
+        userId: current.userId,
+        context: current.context
+      }
     pinnedGeneration = generation
     preparingCache ??= initializeContentCache(current, generation)
     return session
@@ -284,6 +308,12 @@ export async function openContentCache(
 export function accountStorageKey(key: string) {
   if (!session || ended) return undefined
   return session.userId ? `${key}.${session.userId}` : key
+}
+
+export function verifiedAccountStorageKey(key: string) {
+  if (suspended || recheckSession || pinnedGeneration !== sessionGeneration())
+    return undefined
+  return accountStorageKey(key)
 }
 
 export function mayMigrateLegacyStorage() {

@@ -51,11 +51,29 @@ function notifySessionChanged(context, signedIn) {
   } catch {}
 }
 
+export function clearFlashcardQueue(userId) {
+  if (!userId) return
+  const scope = `universe:flashcards:v1.${userId}`
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (
+        key.startsWith(scope + ':review:') ||
+        key.startsWith(scope + ':review2:')
+      )
+        localStorage.removeItem(key)
+    }
+    for (const suffix of ['mode', 'next', 'lease'])
+      localStorage.removeItem(`${scope}:${suffix}`)
+  } catch {}
+}
+
 export function notifySignedIn(account) {
   notifySessionChanged(account.context, true)
 }
 
 export function notifySignedOut(account) {
+  notifySessionChanged(account.context)
+  clearFlashcardQueue(account.userId)
   rememberEmailDelivery()
   if (!account.userId || account.legacyOwner) {
     try {
@@ -69,7 +87,6 @@ export function notifySignedOut(account) {
         localStorage.removeItem(key)
     } catch {}
   }
-  notifySessionChanged(account.context)
 }
 
 export async function revokeSession(account, action) {

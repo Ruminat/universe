@@ -1,16 +1,46 @@
-import { PrivateAPIError, SESSION_ENDED } from './private-api'
-import { postReviews, type Review } from './flashcard-review-api'
-import { reviewScope } from './flashcard-storage'
+import { PrivateAPIError, privateSession, SESSION_ENDED } from './private-api'
+import {
+  isActivityReview,
+  postReviewResults,
+  reviewPayload,
+  type Review,
+  type ReviewResult
+} from './flashcard-review-api'
+import { flashcardUndoReceiptPrefix, reviewScope } from './flashcard-storage'
 
-type SavedReview = Review & { created: number; sent?: boolean }
+type AnswerClock = { context: string; at: number }
+type SavedReview = Review & {
+  created: number
+  sent?: boolean
+  clock?: AnswerClock | undefined
+  clockUncertain?: true
+}
 type SyncState = {
   pending: number
   issue: '' | 'offline' | 'retry' | 'blocked'
   conflicts: number
+  pendingAnswerTimes?: readonly string[]
+  deletedUndoKeys?: string[]
+  failedUndoKeys?: string[]
+  savedUndoKeys?: string[]
 }
 
 const reviewSpacingMs = 1_000
 export const reviewLimit = 24
+const undoReceiptLifetimeMs = 10 * 60_000
+const undoReceiptLimit = 2 * reviewLimit
+
+function parseUndoReceipt(raw: string | null, key: string) {
+  if (!raw?.startsWith(flashcardUndoReceiptPrefix)) return undefined
+  const [result, timestamp] = raw
+    .slice(flashcardUndoReceiptPrefix.length)
+    .split(':')
+  const recordedAt = Number(timestamp)
+  if (!Number.isSafeInteger(recordedAt) || recordedAt < 0) return undefined
+  if (result === 'saved' || result === 'undone-deleted' || result === 'failed')
+    return { key, result, recordedAt, raw }
+  return undefined
+}
 
 function wait(delay: number) {
   return new Promise<void>((resolve) => window.setTimeout(resolve, delay))
@@ -18,7 +48,8 @@ function wait(delay: number) {
 
 // Never persist a prompt, answer, deck name or session credential.
 function parseReview(raw: string | null, key: string) {
-  if (!raw || raw.length > 512) return
+  if (!raw || raw.length > 512 || raw.startsWith(flashcardUndoReceiptPrefix))
+    return
   try {
     const value = JSON.parse(raw) as SavedReview
     if (
@@ -29,6 +60,15 @@ function parseReview(raw: string | null, key: string) {
       Number.isSafeInteger(value.revision) &&
       value.revision >= 0 &&
       Number.isSafeInteger(value.created) &&
+      (value.mode === undefined || value.mode === 'practice') &&
+      (value.activityUndo === undefined || value.activityUndo === true) &&
+      (value.answeredAt === undefined ||
+        typeof value.answeredAt === 'string') &&
+      (value.round === undefined || /^[a-f0-9-]{36}$/.test(value.round)) &&
+      (value.roundSize === undefined ||
+        (Number.isSafeInteger(value.roundSize) &&
+          value.roundSize > 0 &&
+          value.round)) &&
       (value.rating === 'again' ||
         value.rating === 'remember' ||
         (value.rating === 'undo' && /^[a-f0-9-]{36}$/.test(value.reviewKey)))
@@ -54,7 +94,11 @@ function retryDelay(error: unknown) {
 class ReviewQueue {
   private readonly scope = reviewScope()
   private readonly prefix = this.scope + ':review:'
+  private readonly activityPrefix = this.scope + ':review2:'
   private readonly cooldown = this.scope + ':next'
+  private readonly clockContext = crypto.randomUUID()
+  private directClock:
+    { key: string; clock: AnswerClock; uncertain?: true } | undefined
   private readonly lifetime = new AbortController()
   private readonly listeners = new Set<() => void>()
   private state: SyncState = { pending: 0, issue: '', conflicts: 0 }
@@ -88,12 +132,12 @@ class ReviewQueue {
       },
       { signal }
     )
-    window.addEventListener('online', this.retry, { signal })
-    window.addEventListener('pageshow', this.retry, { signal })
+    window.addEventListener('online', this.resume, { signal })
+    window.addEventListener('pageshow', this.resume, { signal })
     window.addEventListener(
       'storage',
       (event) => {
-        if (event.key?.startsWith(this.prefix)) this.wake()
+        if (event.key && this.entryPrefix(event.key)) this.wake()
       },
       { signal }
     )
@@ -110,48 +154,116 @@ class ReviewQueue {
   private publish(
     pending: number,
     issue: SyncState['issue'],
-    conflict = false
+    conflict = false,
+    pendingAnswerTimes = this.state.pendingAnswerTimes
   ) {
     const conflicts = this.state.conflicts + Number(conflict)
-    this.state = { pending, issue: pending ? issue : '', conflicts }
+    const receipts = this.undoReceipts()
+      .filter(
+        ({ recordedAt }) => Date.now() - recordedAt <= undoReceiptLifetimeMs
+      )
+      .slice(0, undoReceiptLimit)
+    const receiptKeys = (type: 'saved' | 'undone-deleted' | 'failed') =>
+      receipts.filter(({ result }) => result === type).map(({ key }) => key)
+    const savedUndoKeys = receiptKeys('saved')
+    const deletedUndoKeys = receiptKeys('undone-deleted')
+    const failedUndoKeys = receiptKeys('failed')
+    this.state = {
+      pending,
+      issue: pending ? issue : '',
+      conflicts,
+      ...(pendingAnswerTimes?.length ? { pendingAnswerTimes } : {}),
+      ...(savedUndoKeys.length ? { savedUndoKeys } : {}),
+      ...(deletedUndoKeys?.length ? { deletedUndoKeys } : {}),
+      ...(failedUndoKeys?.length ? { failedUndoKeys } : {})
+    }
     for (const listener of this.listeners) listener()
+  }
+
+  private entryPrefix(name: string) {
+    if (name.startsWith(this.prefix)) return this.prefix
+    if (name.startsWith(this.activityPrefix)) return this.activityPrefix
+    return undefined
+  }
+
+  private entryName(review: Review) {
+    return (
+      (isActivityReview(review) ? this.activityPrefix : this.prefix) +
+      review.key
+    )
+  }
+
+  private undoReceipts() {
+    try {
+      return Object.keys(localStorage)
+        .flatMap((name) => {
+          const prefix = this.entryPrefix(name)
+          if (!prefix) return []
+          const receipt = parseUndoReceipt(
+            localStorage.getItem(name),
+            name.slice(prefix.length)
+          )
+          return receipt ? [{ ...receipt, name }] : []
+        })
+        .sort((left, right) => right.recordedAt - left.recordedAt)
+    } catch {
+      return []
+    }
+  }
+
+  private answerClock(review: Review): AnswerClock | undefined {
+    if (review.answeredAt)
+      return { context: this.clockContext, at: performance.now() }
+    return undefined
+  }
+
+  private clockUncertain(review: Review, clock?: AnswerClock) {
+    if (!review.answeredAt || clock?.context !== this.clockContext) return false
+    const wallElapsed = Date.now() - Date.parse(review.answeredAt)
+    const monotonicElapsed = performance.now() - clock.at
+    return Math.abs(wallElapsed - monotonicElapsed) > 1_000
   }
 
   private entries() {
     const entries: SavedReview[] = []
     if (!this.active()) return entries
     for (const name of Object.keys(localStorage)) {
-      if (!name.startsWith(this.prefix)) continue
+      const prefix = this.entryPrefix(name)
+      if (!prefix) continue
       const review = parseReview(
         localStorage.getItem(name),
-        name.slice(this.prefix.length)
+        name.slice(prefix.length)
       )
-      if (review) entries.push(review)
+      if (review && name === this.entryName(review)) entries.push(review)
     }
     return entries.sort((a, b) => a.created - b.created)
   }
 
-  enqueue({ id, revision, rating, key, reviewKey }: Review) {
+  enqueue(review: Review) {
     if (!this.active()) return false
     try {
       const entries = this.entries()
       // Reserve one undo even at the limit. Order it after the rating,
       // including on a frozen clock or after a system clock adjustment.
-      if (entries.length >= reviewLimit + Number(rating === 'undo'))
+      if (entries.length >= reviewLimit + Number(review.rating === 'undo'))
         return false
       const created = Math.max(Date.now(), (entries.at(-1)?.created ?? 0) + 1)
       const entry = {
-        id,
-        revision,
-        rating,
-        key,
-        reviewKey,
+        id: review.id,
+        key: review.key,
+        ...reviewPayload(review),
         created,
-        sent: false
+        sent: false,
+        clock: this.answerClock(review)
       }
       // One atomic key per operation. A concurrent tab's acknowledgement
       // can never overwrite or remove an unrelated pending review.
-      localStorage.setItem(this.prefix + key, JSON.stringify(entry))
+      const name = this.entryName(review)
+      localStorage.setItem(name, JSON.stringify(entry))
+      if (!this.active()) {
+        localStorage.removeItem(name)
+        return false
+      }
     } catch {
       return false
     }
@@ -169,10 +281,9 @@ class ReviewQueue {
         { ifAvailable: true },
         (lock) => {
           if (!lock || !this.active()) return false
-          const name = this.prefix + key
-          if (parseReview(localStorage.getItem(name), key)?.sent !== false)
-            return false
-          localStorage.removeItem(name)
+          const review = this.entries().find((entry) => entry.key === key)
+          if (review?.sent !== false) return false
+          localStorage.removeItem(this.entryName(review))
           this.wake()
           return true
         }
@@ -185,19 +296,38 @@ class ReviewQueue {
   // If storage is disabled, never advance or debounce a rating in memory.
   // The view waits for an acknowledgement and keeps the key on failure.
   async sendDirect(review: Review) {
+    return (await this.sendDirectResult(review)) === 'saved'
+  }
+
+  async sendDirectResult(review: Review): Promise<ReviewResult> {
     if (!this.active() || this.state.pending || Date.now() < this.next)
       throw new Error('Review queue unavailable')
     this.next = Date.now() + reviewSpacingMs
-    let saved: boolean
+    if (this.directClock?.key !== review.key) {
+      const clock = this.answerClock(review)
+      this.directClock = clock ? { key: review.key, clock } : undefined
+    }
+    const uncertain =
+      this.directClock?.uncertain ||
+      this.clockUncertain(review, this.directClock?.clock)
+    if (uncertain && this.directClock) this.directClock.uncertain = true
+    let result: ReviewResult | undefined
     try {
-      saved = await postReviews([review])
+      const results = await postReviewResults(
+        [review],
+        uncertain ? [review.key] : []
+      )
+      result = results[0]
     } catch (failure) {
       this.next = Math.max(this.next, Date.now() + retryDelay(failure))
       throw failure
     }
     // Pace the next card after confirmation, never delay the actual save.
     if (this.next > Date.now()) await wait(this.next - Date.now())
-    return saved
+    if (!this.active()) throw new PrivateAPIError(401)
+    if (!result) throw new Error('Missing review receipt')
+    this.directClock = undefined
+    return result
   }
 
   retry = () => {
@@ -207,16 +337,32 @@ class ReviewQueue {
     this.wake(true)
   }
 
+  private resume = () => {
+    void privateSession().then(this.retry, () => {})
+  }
+
+  private pendingAnswerTimes(entries: SavedReview[]) {
+    return entries.flatMap((entry) =>
+      entry.rating !== 'undo' && entry.answeredAt ? [entry.answeredAt] : []
+    )
+  }
+
   private wake(retry = false) {
     if (!this.active()) return
-    let count: number
+    let entries: SavedReview[]
     try {
-      count = this.entries().length
+      entries = this.entries()
     } catch {
       this.publish(this.state.pending, 'blocked')
       return
     }
-    this.publish(count, retry ? '' : this.state.issue)
+    const count = entries.length
+    this.publish(
+      count,
+      retry ? '' : this.state.issue,
+      false,
+      this.pendingAnswerTimes(entries)
+    )
     if (!count || this.running || this.timer !== undefined) return
     if (this.state.issue === 'blocked') return
     if (!navigator.onLine) {
@@ -268,9 +414,10 @@ class ReviewQueue {
     if (until > Date.now()) return Math.min(1_000, until - Date.now())
     const lease = `${Date.now() + 25_000}:${crypto.randomUUID()}`
     localStorage.setItem(name, lease)
-    await wait(80)
-    if (localStorage.getItem(name) !== lease) return reviewSpacingMs
     try {
+      await wait(80)
+      if (!this.active() || localStorage.getItem(name) !== lease)
+        return reviewSpacingMs
       return await this.sendBatch()
     } finally {
       if (localStorage.getItem(name) === lease) localStorage.removeItem(name)
@@ -288,23 +435,42 @@ class ReviewQueue {
     if (next > now) return next - now
     this.next = now + reviewSpacingMs
     localStorage.setItem(this.cooldown, String(this.next))
-    let saved: boolean
+    if (!this.active()) {
+      localStorage.removeItem(this.cooldown)
+      return 0
+    }
+    let results: ReviewResult[]
     try {
       // Store this before fetch. A request can commit even if the tab closes
       // before we see the acknowledgement.
+      const clockUncertainKeys: string[] = []
       for (const entry of entries) {
-        if (entry.sent === false)
+        const uncertain =
+          entry.clockUncertain || this.clockUncertain(entry, entry.clock)
+        if (uncertain) clockUncertainKeys.push(entry.key)
+        if (entry.sent === false || (uncertain && !entry.clockUncertain)) {
+          const name = this.entryName(entry)
           localStorage.setItem(
-            this.prefix + entry.key,
-            JSON.stringify({ ...entry, sent: true })
+            name,
+            JSON.stringify({
+              ...entry,
+              sent: true,
+              clockUncertain: uncertain || undefined
+            })
           )
+          if (!this.active()) {
+            localStorage.removeItem(name)
+            return 0
+          }
+        }
       }
-      saved = await postReviews(entries)
+      results = await postReviewResults(entries, clockUncertainKeys)
     } catch (failure) {
       if (!this.active()) throw failure
       // A previous API release only accepts individual ratings.
       if (
         entries.length > 1 &&
+        !entries.some(isActivityReview) &&
         failure instanceof PrivateAPIError &&
         (failure.status === 404 || failure.status === 405)
       ) {
@@ -321,9 +487,36 @@ class ReviewQueue {
     }
     this.failures = 0
     if (!this.active()) return 0
-    for (const entry of entries)
-      localStorage.removeItem(this.prefix + entry.key)
-    this.publish(this.entries().length, '', !saved)
+    const recordedAt = Date.now()
+    let conflict = false
+    for (const [index, entry] of entries.entries()) {
+      const result = results[index]
+      const failed = result === 'missing' || result === 'conflict'
+      conflict ||= failed
+      const name = this.entryName(entry)
+      if (entry.rating !== 'undo') localStorage.removeItem(name)
+      else {
+        // Replace the pending value atomically. Other tabs can read the receipt
+        // even when their storage events arrive after the entire batch drains.
+        const receipt = `${flashcardUndoReceiptPrefix}${failed ? 'failed' : result}:${recordedAt}`
+        localStorage.setItem(name, receipt)
+        if (!this.active()) {
+          if (localStorage.getItem(name) === receipt)
+            localStorage.removeItem(name)
+          return 0
+        }
+      }
+    }
+    this.undoReceipts().forEach(({ name, recordedAt: time, raw }, index) => {
+      if (
+        (index >= undoReceiptLimit ||
+          recordedAt - time > undoReceiptLifetimeMs) &&
+        localStorage.getItem(name) === raw
+      )
+        localStorage.removeItem(name)
+    })
+    const pending = this.entries()
+    this.publish(pending.length, '', conflict, this.pendingAnswerTimes(pending))
     return Math.max(0, this.next - Date.now())
   }
 }

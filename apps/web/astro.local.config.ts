@@ -42,6 +42,7 @@ export default {
   ...base,
   vite: {
     ...base.vite,
+    cacheDir: join(directory, 'vite'),
     plugins: [
       ...(base.vite?.plugins ?? []),
       {

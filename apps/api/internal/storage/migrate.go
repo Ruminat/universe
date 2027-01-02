@@ -111,6 +111,10 @@ func migrateCurrentSchema(ctx context.Context, tx *sql.Tx, schema Schema) error 
 	if err := migrateDirectory(ctx, tx, migrations, "migrations/flashcard_identity", "flashcard_identity_migrations"); err != nil {
 		return err
 	}
+	// The previous API can still open the database with these additive tables.
+	if err := migrateDirectory(ctx, tx, migrations, "migrations/flashcard_activity", "flashcard_activity_migrations"); err != nil {
+		return err
+	}
 	if err := migrateDirectory(ctx, tx, migrations, "migrations/private_cards", "private_card_migrations"); err != nil {
 		return err
 	}

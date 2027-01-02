@@ -95,6 +95,8 @@ try {
     ...process.env,
     TMPDIR: scratch,
     PUBLIC_UNIVERSE_LOCAL_ADMIN_EMAIL: 'admin@universe.com',
+    UNIVERSE_FLASHCARD_ACTIVITY:
+      process.env.UNIVERSE_FLASHCARD_ACTIVITY ?? 'admin@universe.com',
     UNIVERSE_PREVIEW_DIR: scratch,
     UNIVERSE_PREVIEW_AUTH_KEY: randomBytes(32).toString('hex'),
     UNIVERSE_PREVIEW_API_PORT: apiPort,

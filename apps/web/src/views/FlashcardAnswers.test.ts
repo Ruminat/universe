@@ -14,7 +14,7 @@ describe('answerCheer', () => {
     expect(answerCheer([])).toBeUndefined()
     expect(answerCheer(answers('++'))).toBeUndefined()
     expect(answerCheer(answers('-+++'))).toEqual({
-      text: 'Серия · 3',
+      text: 'Помню подряд · 3',
       milestone: false
     })
   })
@@ -40,8 +40,29 @@ describe('sessionResult', () => {
     ).toMatchObject({ percent: 80, best: 4, recovered: 1 })
   })
 
-  it('praises a session without misses', () => {
-    expect(sessionResult(answers('+++++')).praise).toBe('Ни одной осечки')
-    expect(sessionResult(answers('++++-')).praise).not.toBe('Ни одной осечки')
+  it('praises a perfect, nearly perfect, or difficult session', () => {
+    expect(sessionResult(answers('+'))).toMatchObject({
+      remembered: 1,
+      praise: 'Вот это раунд!',
+      perfect: true,
+      highlight: true
+    })
+    expect(sessionResult(answers('++++-'))).toMatchObject({
+      remembered: 4,
+      praise: 'Ого, почти всё вспомнили!',
+      perfect: false,
+      highlight: true
+    })
+    expect(sessionResult(answers('--'))).toMatchObject({
+      praise: 'Вы дошли до конца!',
+      highlight: false
+    })
+  })
+
+  it('celebrates remembered and recovered cards separately', () => {
+    expect(sessionResult(answers('+--')).praise).toBe('Есть, вспомнили!')
+    expect(
+      sessionResult([...answers('--'), { id: 0, rating: 'remember' }]).praise
+    ).toBe('А вот и вспомнилось!')
   })
 })

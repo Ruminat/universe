@@ -17,7 +17,8 @@ function random(min: number, max: number) {
 // Throws small paper cards up from the element. Returns a function that
 // removes them early, so it can be used directly as an effect.
 export function launchConfetti(origin: Element, count: number, power = 1) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+  if (reducedMotion.matches || document.hidden) return undefined
   const canvas = document.createElement('canvas')
   const context = canvas.getContext('2d')
   if (!context) return undefined
@@ -56,10 +57,17 @@ export function launchConfetti(origin: Element, count: number, power = 1) {
   function stop() {
     cancelAnimationFrame(frame)
     canvas.remove()
+    reducedMotion.removeEventListener('change', onMotionChange)
+    document.removeEventListener('visibilitychange', onVisibilityChange)
+  }
+  function onVisibilityChange() {
+    if (document.hidden) stop()
+  }
+  function onMotionChange() {
+    if (reducedMotion.matches) stop()
   }
   function draw(now: number) {
     if (!context) return
-    // A background tab resumes where it stopped instead of jumping ahead.
     const step = Math.min(0.04, Math.max(0, now - previous) / 1000)
     previous = now
     elapsed += step
@@ -96,6 +104,8 @@ export function launchConfetti(origin: Element, count: number, power = 1) {
     if (visible) frame = requestAnimationFrame(draw)
     else stop()
   }
+  reducedMotion.addEventListener('change', onMotionChange)
+  document.addEventListener('visibilitychange', onVisibilityChange)
   document.body.append(canvas)
   frame = requestAnimationFrame(draw)
   return stop

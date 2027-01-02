@@ -29,6 +29,15 @@ export function showSettings(
   onBusyChange?: (busy: boolean) => void
 ) {
   fillAccount(host, settings, signal)
+  const zone = document.createElement('div')
+  zone.hidden = true
+  host.querySelector('#session > header')?.after(zone)
+  void import('./StudyTimeZoneSetting').then(
+    ({ mountStudyTimeZoneSetting }) => {
+      if (!signal.aborted && zone.isConnected)
+        mountStudyTimeZoneSetting(zone, signal)
+    }
+  )
   mountSettings(
     host,
     account,

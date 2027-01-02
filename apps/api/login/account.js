@@ -1,4 +1,5 @@
 export {
+  clearFlashcardQueue,
   loginDestination,
   notifySignedIn,
   notifySignedOut,

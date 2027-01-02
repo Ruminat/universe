@@ -1,0 +1,122 @@
+.flashcard-streak {
+  display: flex;
+  grid-area: streak;
+  align-items: center;
+  gap: 12px;
+}
+
+.flashcard-streak .flashcard-streak__flame {
+  display: grid;
+  flex: none;
+  width: 38px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  align-content: end;
+  justify-content: center;
+}
+
+.flashcard-streak__text,
+.flashcard-streak__text output {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.flashcard-streak__text {
+  flex: 1;
+}
+
+.flashcard-streak__award {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tok-yellow);
+}
+
+.flashcard-streak__title {
+  color: var(--bright);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.flashcard-streak[data-flame='lit'] .flashcard-streak__title {
+  color: var(--tok-orange);
+}
+
+/* Огонёк перекрывает размер и обводку иконок страницы Flashcards. */
+.flashcard-streak .flashcard-flame {
+  width: auto;
+  height: 36px;
+  overflow: visible;
+  stroke: none;
+}
+
+.flashcard-streak .flashcard-flame[data-size='2'] {
+  height: 40px;
+}
+
+.flashcard-streak .flashcard-flame[data-size='3'] {
+  height: 44px;
+}
+
+.flashcard-streak .flashcard-flame[data-size='4'] {
+  height: 48px;
+}
+
+.flashcard-flame path {
+  fill: none;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.flashcard-flame path:first-child {
+  stroke: var(--placeholder);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.flashcard-flame path:last-child {
+  fill: var(--guide);
+}
+
+.flashcard-flame[data-flame='waiting'] path:first-child {
+  stroke: var(--tok-blue);
+  stroke-dasharray: 5 4;
+}
+
+.flashcard-flame[data-flame='lit'] path:nth-child(1) {
+  fill: color-mix(in srgb, var(--danger) 75%, var(--tok-orange));
+  stroke: none;
+}
+
+.flashcard-flame[data-flame='lit'] path:nth-child(2) {
+  fill: var(--tok-orange);
+}
+
+.flashcard-flame[data-flame='lit'] path:nth-child(3) {
+  fill: color-mix(in srgb, var(--tok-yellow) 55%, var(--bright));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flashcard-flame[data-flame='lit'] {
+    transform-origin: 50% 100%;
+    animation: flashcard-flame-ignite 0.6s var(--fold-ease) backwards;
+  }
+}
+
+@keyframes flashcard-flame-ignite {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  60% {
+    transform: scale(1.14);
+  }
+}

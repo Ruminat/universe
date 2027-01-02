@@ -1,4 +1,8 @@
 import { requestPrivate } from '../lib/private-api'
+import {
+  initializeFlashcardActivity,
+  parseFlashcardActivityCapability
+} from '../lib/flashcard-activity-api'
 import type {
   FlashcardImportCard,
   FlashcardImportResult
@@ -24,6 +28,7 @@ export type FlashcardStudy = Omit<Deck, 'deck'> & {
   items: ReviewCard[]
   decks: Deck[]
   now: string
+  activity?: { started: boolean }
 }
 
 export type Rating = 'remember' | 'again'
@@ -52,7 +57,12 @@ export async function readFlashcardStudy(
   const response = await requestPrivate(`${studyPath}/study?${query}`, {
     signal: deadline(signal)
   })
-  return (await response.json()) as FlashcardStudy
+  const result = (await response.json()) as FlashcardStudy
+  const activity = parseFlashcardActivityCapability(result.activity)
+  if (activity?.started === false && only === undefined) {
+    activity.started = await initializeFlashcardActivity(signal)
+  }
+  return activity ? { ...result, activity } : result
 }
 
 export async function importFlashcards(

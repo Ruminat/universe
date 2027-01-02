@@ -51,7 +51,20 @@ func (a *universeAPI) studyFlashcards(w http.ResponseWriter, r *http.Request) {
 		apiError(w, err)
 		return
 	}
-	writeJSON(w, page)
+	if !a.flashcardActivityAllowed(principal(r)) {
+		writeJSON(w, page)
+		return
+	}
+	started, err := a.db.FlashcardActivityStarted(r.Context(), userID)
+	if err != nil {
+		// Availability of the diary does not block the study queue.
+		writeJSON(w, page)
+		return
+	}
+	writeJSON(w, struct {
+		storage.FlashcardStudy
+		Activity map[string]bool `json:"activity"`
+	}{FlashcardStudy: page, Activity: map[string]bool{"started": started}})
 }
 
 func (a *universeAPI) deleteFlashcard(w http.ResponseWriter, r *http.Request) {

@@ -231,13 +231,14 @@ test.describe('continue session', () => {
     await expect(
       page.getByRole('button', { name: 'Продолжить занятие' })
     ).toHaveCount(0)
-    await expect(page.getByText('Ответов за занятие · 1')).toBeVisible()
+    await expect(page.getByText('1 из 1')).toBeVisible()
     held.resolve()
     await expect(
-      page.getByText('Есть карточки для следующего занятия')
-    ).toBeVisible()
-    await expect(
       page.getByRole('button', { name: 'Продолжить занятие' })
+    ).toBeVisible()
+    await page.getByText('Подробности занятия').click()
+    await expect(
+      page.getByText('Есть карточки для следующего занятия')
     ).toBeVisible()
     await expect(
       page.getByRole('heading', { name: 'Занятие завершено' })

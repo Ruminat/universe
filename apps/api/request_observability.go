@@ -75,6 +75,10 @@ func observedOperation(path string) string {
 		return "flashcard_list"
 	case "/api/v1/flashcards/study":
 		return "flashcard_study"
+	case "/api/v1/flashcards/activity":
+		return "flashcard_activity"
+	case "/api/v1/flashcards/activity/zone":
+		return "flashcard_activity_zone"
 	case "/api/v1/flashcards/reviews":
 		return "flashcard_reviews"
 	case "/api/v1/flashcards/import":

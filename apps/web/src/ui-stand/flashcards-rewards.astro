@@ -1,0 +1,31 @@
+---
+import '@fontsource/fira-sans/400.css'
+import '@fontsource/fira-sans/500.css'
+import '@fontsource/fira-sans/600.css'
+import '../layouts/theme.css'
+import '../layouts/palette.css'
+import '../layouts/base.css'
+import '../layouts/primitives.css'
+---
+
+<!doctype html>
+<html lang='ru'>
+  <head>
+    <meta charset='utf-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1' />
+    <meta name='robots' content='noindex, nofollow, noarchive' />
+    <title>Flashcards — дневник занятий</title>
+  </head>
+  <body>
+    <main id='flashcards-rewards-stand' class='page'></main>
+    <script>
+      import { createElement } from 'react'
+      import { createRoot } from 'react-dom/client'
+      import { FlashcardsRewardsStand } from './FlashcardsRewardsStand'
+
+      const container = document.getElementById('flashcards-rewards-stand')
+      if (container)
+        createRoot(container).render(createElement(FlashcardsRewardsStand))
+    </script>
+  </body>
+</html>

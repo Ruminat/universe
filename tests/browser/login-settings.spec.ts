@@ -137,7 +137,9 @@ for (const width of [390]) {
         await expect(close).toBeFocused()
       }
       await page.keyboard.press('Control+k')
-      await expect(page.getByRole('combobox')).toHaveCount(0)
+      await expect(
+        page.getByRole('dialog', { name: 'Поиск по сайту' })
+      ).toHaveCount(0)
       await page.keyboard.press('Escape')
       await expect(gear).toBeFocused()
       await expect(panel).toBeHidden()

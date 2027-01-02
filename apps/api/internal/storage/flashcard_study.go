@@ -69,19 +69,28 @@ func rememberSeconds(days int, again, recovering bool) int {
 }
 
 func (u *Universe) ReviewFlashcard(ctx context.Context, request Request, id, expected int64, rating string, now time.Time) (int64, error) {
+	return u.ReviewFlashcardWithActivity(ctx, request, id, expected, rating, now, FlashcardActivityReview{ReceivedAt: now})
+}
+
+func (u *Universe) ReviewFlashcardWithActivity(ctx context.Context, request Request, id, expected int64,
+	rating string, now time.Time, activity FlashcardActivityReview,
+) (int64, error) {
 	if id < 1 || expected < 0 || (rating != "remember" && rating != "again") {
 		return 0, ErrInvalid
 	}
+	occurredAt, datedBySync := flashcardActivityTime(activity.ReceivedAt, activity.SentAt, activity.AnsweredAt, activity.ClockUncertain)
 	return u.applyRequest(ctx, request, func(tx *sql.Tx) (int64, error) {
 		// Card IDs are globally unique. Resolve ownership before touching the
 		// schedule, under the same write lock as the idempotency receipt.
 		var revision, dueAt int64
 		var days int
 		var again, recovering bool
+		var zone string
 		err := tx.QueryRowContext(ctx, `SELECT coalesce(p.revision, 0), coalesce(p.due_at, 0),
-			coalesce(p.interval_days, 0), coalesce(p.again, 0), coalesce(p.recovering, 0)
+			coalesce(p.interval_days, 0), coalesce(p.again, 0), coalesce(p.recovering, 0), `+flashcardActivityZoneAtSQL+`
 			FROM flashcards f LEFT JOIN flashcard_progress p ON p.card_id = f.id
-			WHERE f.user_id = ? AND f.id = ?`, request.UserID, id).Scan(&revision, &dueAt, &days, &again, &recovering)
+			WHERE f.user_id = ? AND f.id = ?`, occurredAt.UnixMilli(), request.UserID, id).
+			Scan(&revision, &dueAt, &days, &again, &recovering, &zone)
 		if errors.Is(err, sql.ErrNoRows) {
 			return 0, ErrMissing
 		}
@@ -90,6 +99,10 @@ func (u *Universe) ReviewFlashcard(ctx context.Context, request Request, id, exp
 		}
 		if revision != expected || dueAt > now.UnixMilli() {
 			return 0, &VersionConflict{Revision: revision}
+		}
+		kind := "review"
+		if dueAt == 0 {
+			kind = "new"
 		}
 
 		_, err = tx.ExecContext(ctx, `INSERT INTO flashcard_undo(card_id, revision, actor, review_key,
@@ -121,15 +134,28 @@ func (u *Universe) ReviewFlashcard(ctx context.Context, request Request, id, exp
 			ON CONFLICT(card_id) DO UPDATE SET revision = excluded.revision, due_at = excluded.due_at,
 				interval_days = excluded.interval_days, again = excluded.again, recovering = excluded.recovering`,
 			id, revision+1, dueAt, days, rating == "again", recovering)
+		if err != nil {
+			return 0, err
+		}
+		if zone != "" && request.Key != "" {
+			err = writeFlashcardActivity(ctx, tx, request, activity, id, revision+1, kind, rating, zone, occurredAt, datedBySync)
+		}
 		return revision + 1, err
 	})
 }
 
 func (u *Universe) UndoFlashcardReview(ctx context.Context, request Request, id, expected int64, reviewKey string) (int64, error) {
+	revision, _, err := u.UndoFlashcardReviewWithActivity(ctx, request, id, expected, reviewKey, false)
+	return revision, err
+}
+
+func (u *Universe) UndoFlashcardReviewWithActivity(ctx context.Context, request Request,
+	id, expected int64, reviewKey string, activityUndo bool,
+) (revision int64, deleted bool, err error) {
 	if id < 1 || expected < 1 || reviewKey == "" {
-		return 0, ErrInvalid
+		return 0, false, ErrInvalid
 	}
-	return u.applyRequest(ctx, request, func(tx *sql.Tx) (int64, error) {
+	revision, err = u.applyRequest(ctx, request, func(tx *sql.Tx) (int64, error) {
 		var revision, dueAt int64
 		var days int
 		var again, recovering bool
@@ -141,6 +167,15 @@ func (u *Universe) UndoFlashcardReview(ctx context.Context, request Request, id,
 			WHERE f.user_id = ? AND f.id = ?`, request.Actor, reviewKey, request.UserID, id).
 			Scan(&revision, &matches, &dueAt, &days, &again, &recovering)
 		if errors.Is(err, sql.ErrNoRows) {
+			if activityUndo {
+				undone, err := undoFlashcardActivity(ctx, tx, request, id, expected, reviewKey, false)
+				if err != nil {
+					return 0, err
+				}
+				if undone {
+					return flashcardUndoneDeletedRevision, nil
+				}
+			}
 			return 0, ErrMissing
 		}
 		if err != nil {
@@ -159,8 +194,16 @@ func (u *Universe) UndoFlashcardReview(ctx context.Context, request Request, id,
 			return 0, err
 		}
 		_, err = tx.ExecContext(ctx, "DELETE FROM flashcard_undo WHERE card_id = ?", id)
+		if err != nil {
+			return 0, err
+		}
+		_, err = undoFlashcardActivity(ctx, tx, request, id, expected, reviewKey, false)
 		return revision + 1, err
 	})
+	if err == nil && revision == flashcardUndoneDeletedRevision {
+		return 0, true, nil
+	}
+	return revision, false, err
 }
 
 // AllDueFlashcards is SQLite's unlimited LIMIT, used to take a session snapshot.

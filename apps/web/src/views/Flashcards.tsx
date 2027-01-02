@@ -1,3 +1,6 @@
+import { useEffect, useRef } from 'react'
+import { readFlashcardActivityMonth } from '../lib/flashcard-activity-api'
+import { SESSION_ENDED } from '../lib/private-api'
 import { FlashcardCatalog } from './FlashcardCatalog'
 import { FlashcardDecks } from './FlashcardDecks'
 import { FlashcardDeleteDialog } from './FlashcardDelete'
@@ -7,12 +10,21 @@ import { importFlashcards, type FlashcardStudy } from './FlashcardStudy'
 import { Icon } from './FlashcardStudyCard'
 import { useFlashcardStudySession } from './FlashcardStudySession'
 import { undoShortcut } from './FlashcardStudyKeys'
+import { useFlashcardActivity } from './FlashcardActivitySession'
+import { FlashcardActivityDiary } from './FlashcardActivityDiary'
 import './Flashcards.css'
 
 export type { FlashcardStudy }
 export { readFlashcardStudy } from './FlashcardStudy'
 
 export default function Flashcards({ initial }: { initial: FlashcardStudy }) {
+  const shownRewards = useRef(new Set<string>())
+  useEffect(() => {
+    const clear = () => shownRewards.current.clear()
+    document.addEventListener(SESSION_ENDED, clear)
+    return () => document.removeEventListener(SESSION_ENDED, clear)
+  }, [])
+
   const {
     preference,
     chooseMode,
@@ -32,6 +44,8 @@ export default function Flashcards({ initial }: { initial: FlashcardStudy }) {
     data,
     last,
     answers,
+    studyRoundId,
+    roundId,
     revealed,
     hintShown,
     toggleHint,
@@ -64,6 +78,17 @@ export default function Flashcards({ initial }: { initial: FlashcardStudy }) {
     continueNew,
     trackDelete
   } = useFlashcardStudySession(initial)
+
+  const diaryAvailable = data.activity !== undefined
+  const finishedRound =
+    deck !== undefined && !card && remaining === 0 && answers.length > 0
+  const diary = useFlashcardActivity(
+    diaryAvailable,
+    finishedRound ? roundId : undefined,
+    sync,
+    deck === undefined ? 'decks' : finishedRound ? 'finish' : 'study',
+    answers
+  )
 
   const retrySend = sync.issue === 'blocked' && (
     <button type='button' onClick={reviews.retry}>
@@ -148,6 +173,17 @@ export default function Flashcards({ initial }: { initial: FlashcardStudy }) {
           busy={busy}
           loadingDeck={action?.type === 'load' ? action : undefined}
           syncPending={sync.pending}
+          activityDiary={
+            diaryAvailable ? (
+              <FlashcardActivityDiary
+                {...diary}
+                readMonth={readFlashcardActivityMonth}
+                pending={sync.pending}
+                pendingAnswerTimes={sync.pendingAnswerTimes}
+                plannedRemaining={data.due > 0}
+              />
+            ) : undefined
+          }
           decksHeading={decksHeading}
           onSelect={select}
           onCatalog={(nextDeck, href) => {
@@ -169,6 +205,12 @@ export default function Flashcards({ initial }: { initial: FlashcardStudy }) {
           remaining={remaining}
           skipped={skipped}
           answers={answers}
+          activity={diaryAvailable && diary.fresh ? diary.activity : undefined}
+          activityStatus={diary.fresh ? diary.status : 'loading'}
+          activityPending={sync.pending > 0}
+          studyRoundId={studyRoundId}
+          roundId={roundId}
+          shownRewards={shownRewards}
           data={data}
           revealed={revealed}
           hintShown={hintShown}

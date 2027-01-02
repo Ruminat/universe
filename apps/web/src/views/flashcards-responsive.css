@@ -148,17 +148,8 @@
     animation: study-check 350ms 450ms ease-out backwards;
   }
 
-  .study-finish-praise,
-  .study-finish-stats div {
+  .study-finish-praise {
     animation: study-rise 350ms 300ms var(--fold-ease) backwards;
-  }
-
-  .study-finish-stats div:nth-child(2) {
-    animation-delay: 400ms;
-  }
-
-  .study-finish-stats div:nth-child(3) {
-    animation-delay: 500ms;
   }
 }
 

@@ -5,12 +5,58 @@ export type Review = {
   revision: number
   key: string
 } & (
-  | { rating: 'again' | 'remember'; reviewKey?: never }
-  | { rating: 'undo'; reviewKey: string }
+  | {
+      rating: 'again' | 'remember'
+      reviewKey?: never
+      mode?: 'practice'
+      answeredAt?: string
+      round?: string
+      roundSize?: number
+      activityUndo?: never
+    }
+  | {
+      rating: 'undo'
+      reviewKey: string
+      mode?: 'practice'
+      activityUndo?: true
+      answeredAt?: never
+      round?: never
+      roundSize?: never
+    }
 )
 
-function payload({ revision, rating, reviewKey }: Review) {
-  return { revision, rating, reviewKey }
+export type ReviewResult = 'saved' | 'conflict' | 'missing' | 'undone-deleted'
+
+export function isActivityReview(review: Review) {
+  return (
+    review.mode !== undefined ||
+    review.answeredAt !== undefined ||
+    review.round !== undefined ||
+    review.roundSize !== undefined ||
+    review.activityUndo === true
+  )
+}
+
+export function reviewPayload({
+  revision,
+  rating,
+  reviewKey,
+  mode,
+  answeredAt,
+  round,
+  roundSize,
+  activityUndo
+}: Review) {
+  return {
+    revision,
+    rating,
+    reviewKey,
+    mode,
+    answeredAt,
+    round,
+    roundSize,
+    activityUndo
+  }
 }
 
 function isRevision(value: unknown) {
@@ -36,10 +82,10 @@ function apiError(response: Response) {
   )
 }
 
-async function postSingle(review: Review) {
+async function postSingle(review: Review): Promise<ReviewResult> {
   const response = await post(
     `${review.id}/review`,
-    payload(review),
+    reviewPayload(review),
     review.key
   )
   const receipt: unknown = await response.json().catch(() => null)
@@ -50,24 +96,25 @@ async function postSingle(review: Review) {
       'revision' in receipt &&
       receipt.revision === review.revision + 1
     )
-      return true
+      return 'saved'
     throw new Error('Invalid review receipt')
   }
   // A proxy error alone cannot confirm that a card is gone or stale.
   if (receipt && typeof receipt === 'object' && 'error' in receipt) {
-    if (response.status === 404 && receipt.error === 'Not Found') return false
+    if (response.status === 404 && receipt.error === 'Not Found')
+      return 'missing'
     if (
       response.status === 409 &&
       receipt.error === 'revision conflict' &&
       'revision' in receipt &&
       isRevision(receipt.revision)
     )
-      return false
+      return 'conflict'
   }
   throw apiError(response)
 }
 
-function saved(receipt: unknown, review: Review) {
+function parseReceipt(receipt: unknown, review: Review): ReviewResult {
   if (
     !receipt ||
     typeof receipt !== 'object' ||
@@ -76,25 +123,44 @@ function saved(receipt: unknown, review: Review) {
     !('status' in receipt)
   )
     throw new Error('Mismatched review receipt')
-  if (receipt.status === 'missing') return false
+  if (receipt.status === 'missing' && !('revision' in receipt)) return 'missing'
+  if (
+    receipt.status === 'undone-deleted' &&
+    !('revision' in receipt) &&
+    review.rating === 'undo' &&
+    isActivityReview(review)
+  )
+    return 'undone-deleted'
   if ('revision' in receipt && isRevision(receipt.revision)) {
-    if (receipt.status === 'conflict') return false
-    if (receipt.status === 'saved' && receipt.revision === review.revision + 1)
-      return true
+    if (receipt.status === 'conflict') return 'conflict'
+    if (
+      receipt.status === 'saved' &&
+      (review.mode === 'practice' || receipt.revision === review.revision + 1)
+    )
+      return 'saved'
   }
   throw new Error('Invalid review receipt')
 }
 
-export async function postReviews(reviews: Review[]) {
+export async function postReviewResults(
+  reviews: Review[],
+  clockUncertainKeys: readonly string[] = []
+): Promise<ReviewResult[]> {
   const [first] = reviews
   if (!first) throw new Error('Empty review queue')
-  if (reviews.length === 1) return postSingle(first)
+  const includesActivity = reviews.some(isActivityReview)
+  if (reviews.length === 1 && !includesActivity)
+    return [await postSingle(first)]
 
   const response = await post('reviews', {
+    sentAt: includesActivity ? new Date().toISOString() : undefined,
+    clockUncertainKeys: clockUncertainKeys.length
+      ? clockUncertainKeys
+      : undefined,
     reviews: reviews.map((item) => ({
       id: item.id,
       key: item.key,
-      ...payload(item)
+      ...reviewPayload(item)
     }))
   })
   if (!response.ok) throw apiError(response)
@@ -102,5 +168,5 @@ export async function postReviews(reviews: Review[]) {
   if (!Array.isArray(receipts) || receipts.length !== reviews.length)
     throw new Error('Incomplete review receipts')
   // Validate the whole response, including receipts after a conflict.
-  return reviews.map((review, i) => saved(receipts[i], review)).every(Boolean)
+  return reviews.map((review, i) => parseReceipt(receipts[i], review))
 }

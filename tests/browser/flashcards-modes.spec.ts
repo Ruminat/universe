@@ -77,6 +77,7 @@ test('Practice after clearing the schedule keeps ratings and undo local across r
   await page.getByRole('button', { name: 'Отменить оценку' }).click()
   await expect(question).toBeVisible()
   await page.keyboard.press('ArrowRight')
+  await page.getByText('Подробности занятия').click()
   await expect(page.getByText('Расписание не изменилось')).toBeVisible()
   await page.getByRole('button', { name: 'Ещё раунд · 1' }).click()
   await expect(question).toBeVisible()
