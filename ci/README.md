@@ -23,5 +23,7 @@ gh api repos/Ruminat/universe/actions/jobs/<job-id>/logs
 
 ## Записи
 
+- [2027-01-02 · Codecheck: браузерные тесты нажали стрелку до фокуса на карточке](2027-01-02-flashcards-keyboard-focus.md)
+- [2027-01-02 · Codecheck: клавиатурный тест отправил пакет оценок](2027-01-02-flashcards-keyboard-batch.md)
 - [2027-01-01 · pre-push Android без JAVA_HOME](2027-01-01-pre-push-android-java-home.md)
 - [2027-01-01 · Codecheck: поиск Space нашёл два `li`](2027-01-01-codecheck-space-search-li.md)

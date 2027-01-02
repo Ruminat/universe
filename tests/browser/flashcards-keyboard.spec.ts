@@ -54,6 +54,9 @@ test.describe('desktop', () => {
       page.getByRole('heading', { name: second.front })
     ).toBeVisible()
     await expect(page.getByText(second.back)).toBeHidden()
+    // The fixture mocks single reviews. Let the first answer reach that route
+    // before the next keypress can put both answers in a batch.
+    await expect.poll(() => ratings).toHaveLength(1)
     await page.keyboard.press('ArrowLeft')
     await expect(
       page.getByRole('heading', { name: 'Занятие завершено' })
@@ -108,6 +111,7 @@ test.describe('desktop keyboard focus', () => {
     ).toBeVisible()
     await expect(show).toBeFocused()
     await expect(show).toHaveCSS('outline-style', 'solid')
+    await expect.poll(() => ratings).toEqual(['remember'])
     await page.keyboard.press('Space')
     await expect(page.getByText(second.back, { exact: true })).toBeVisible()
     await expect(hide).toBeFocused()

@@ -161,6 +161,9 @@ test('a deleted practice card is removed after the undo receipt', async ({
   })
   await page.goto('/flashcards/')
   await page.getByRole('button', { name: 'Тренироваться' }).click()
+  await expect(
+    page.getByRole('button', { name: 'Показать ответ' })
+  ).toBeFocused()
   await page.keyboard.press('ArrowLeft')
   await expect.poll(() => sent.length).toBe(1)
   await page.getByRole('button', { name: 'Отменить оценку' }).click()

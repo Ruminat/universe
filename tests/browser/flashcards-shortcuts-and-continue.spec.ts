@@ -224,6 +224,9 @@ test.describe('continue session', () => {
       })
     })
     await start(page)
+    await expect(
+      page.getByRole('button', { name: 'Показать ответ' })
+    ).toBeFocused()
     await page.keyboard.press('ArrowRight')
     await expect(
       page.getByRole('heading', { name: 'Занятие завершено' })
